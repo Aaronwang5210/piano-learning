@@ -424,6 +424,133 @@
       padding: 10px 12px;
     }
 
+    .score-drawer-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .score-drawer-toggle:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .score-drawer {
+      background: #FFFEFA;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .cat-tab {
+      border: 1px solid transparent;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .score-scroll-list {
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .score-list-row {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .score-list-row:hover {
+      border-color: var(--primary);
+    }
+
+    .score-list-row.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .score-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .score-row-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .folder-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .folder-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      min-width: 160px;
+    }
+
     .score-library-pills {
       display: flex;
       flex-wrap: wrap;
@@ -986,7 +1113,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
-          <h1 class="brand-title">小琴童 · 每日识谱与曲谱跟弹 <span style="font-size:12px;font-weight:700;background:#E7F2EE;color:#3B6E5C;padding:2px 8px;border-radius:999px;vertical-align:middle;">v3.0</span></h1>
+          <h1 class="brand-title">小琴童 · 每日识谱与曲谱跟弹 <span style="font-size:12px;font-weight:700;background:#E7F2EE;color:#3B6E5C;padding:2px 8px;border-radius:999px;vertical-align:middle;">v3.1</span></h1>
           <p class="brand-sub">iPad 琴谱架专用 · MusicXML 曲谱跟弹 + 实时纠错 + 每日识谱作业</p>
         </div>
       </div>
@@ -1033,8 +1160,8 @@
         🎤 <strong>麦克风监听中</strong>：识别到 <strong id="micDetectedNote">等待声音…</strong> <span id="micDetectedHz" style="opacity:0.8;font-size:12px;"></span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button class="banner-btn" id="btnMicGain" type="button" style="padding:4px 10px;">拾音放大：8× (iPad推荐)</button>
-        <button class="banner-btn" id="btnMicSens" type="button" style="padding:4px 10px;">灵敏度：高</button>
+        <button class="banner-btn" id="btnMicGain" type="button" style="padding:4px 10px;">拾音放大：4× (防人声推荐)</button>
+        <button class="banner-btn" id="btnMicSens" type="button" style="padding:4px 10px;">防人声：严格</button>
         <div style="display:flex;align-items:center;gap:6px;">
           <span id="micVolPct">0%</span>
           <div class="mic-bar-track"><div class="mic-bar-fill" id="micBarFill"></div></div>
@@ -1056,12 +1183,27 @@
         </div>
       </div>
 
-      <!-- Score Library & MusicXML Upload Bar -->
+      <!-- Compact 1-Line Score Library Bar + Collapsible Drawer -->
       <div class="score-toolbar">
-        <div class="score-library-pills" id="scoreLibraryPills"></div>
-        <div>
+        <button class="score-drawer-toggle" id="btnToggleLibrary" type="button">
+          <span id="librarySummaryLabel">📚 曲库目录（当前：小星星 · 共 10 首）</span>
+          <span id="libraryChevron">▾</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <label class="upload-label-btn" for="musicXmlInput">＋ 导入 MusicXML 曲谱 (.xml / .musicxml)</label>
           <input type="file" id="musicXmlInput" accept=".xml,.musicxml,text/xml,application/xml" style="display:none;" />
+        </div>
+      </div>
+
+      <!-- Collapsible Categorized Score Library Drawer (Closed by default) -->
+      <div class="score-drawer hidden" id="scoreLibraryDrawer">
+        <div class="cat-tabs-row" id="scoreCatTabs"></div>
+        <div class="score-scroll-list" id="scoreLibraryPills"></div>
+        <div class="folder-add-row">
+          <span>📁 导入归类到目录：</span>
+          <select class="loop-select" id="uploadCategorySel" style="min-height:30px;font-size:12px;"></select>
+          <input class="folder-input" id="newFolderInput" type="text" placeholder="新建书籍目录，如：小汤2册" />
+          <button class="action-btn" id="btnAddFolder" type="button" style="min-height:30px;padding:4px 10px;font-size:12px;">＋ 新建目录</button>
         </div>
       </div>
 
@@ -1337,6 +1479,7 @@
       const BUILTIN_SCORES = [
         {
           id: "builtin_twinkle",
+          category: "启蒙儿歌",
           title: "1. 小星星（入门）",
           builtin: true,
           xml: buildSimpleGrandXML("小星星（双手入门）", 4, 4, [
@@ -1352,6 +1495,7 @@
         },
         {
           id: "builtin_mary",
+          category: "启蒙儿歌",
           title: "2. 玛丽有只小羊羔",
           builtin: true,
           xml: buildSimpleGrandXML("玛丽有只小羊羔（双手启蒙）", 4, 4, [
@@ -1367,6 +1511,7 @@
         },
         {
           id: "builtin_ode",
+          category: "古典名曲",
           title: "3. 欢乐颂（贝多芬）",
           builtin: true,
           xml: buildSimpleGrandXML("欢乐颂（贝多芬 · 双手简易）", 4, 4, [
@@ -1382,6 +1527,7 @@
         },
         {
           id: "builtin_beyer",
+          category: "教材练习",
           title: "4. 拜厄双手交替练习",
           builtin: true,
           xml: buildSimpleGrandXML("拜厄 Op.101 双手交替练习（专治低音识谱）", 4, 4, [
@@ -1397,6 +1543,7 @@
         },
         {
           id: "builtin_tiger",
+          category: "启蒙儿歌",
           title: "5. 两只老虎（双手）",
           builtin: true,
           xml: buildSimpleGrandXML("两只老虎（双手配合练习）", 4, 4, [
@@ -1412,6 +1559,7 @@
         },
         {
           id: "builtin_jingle",
+          category: "启蒙儿歌",
           title: "6. 铃儿响叮当",
           builtin: true,
           xml: buildSimpleGrandXML("铃儿响叮当（欢快节奏练习）", 4, 4, [
@@ -1427,6 +1575,7 @@
         },
         {
           id: "builtin_lullaby",
+          category: "古典名曲",
           title: "7. 勃拉姆斯摇篮曲 (3/4)",
           builtin: true,
           xml: buildSimpleGrandXML("勃拉姆斯摇篮曲（3/4 拍三拍子）", 3, 4, [
@@ -1442,6 +1591,7 @@
         },
         {
           id: "builtin_minuet",
+          category: "古典名曲",
           title: "8. 巴赫 G大调小步舞曲",
           builtin: true,
           xml: buildSimpleGrandXML("巴赫 G大调小步舞曲（经典考级主题）", 3, 4, [
@@ -1457,6 +1607,7 @@
         },
         {
           id: "builtin_elise",
+          category: "古典名曲",
           title: "9. 致爱丽丝（主题）",
           builtin: true,
           xml: buildSimpleGrandXML("致爱丽丝（贝多芬 · 经典入门主题）", 3, 4, [
@@ -1472,6 +1623,7 @@
         },
         {
           id: "builtin_arabesque",
+          category: "教材练习",
           title: "10. 阿拉伯风格曲（布格缪勒）",
           builtin: true,
           xml: buildSimpleGrandXML("阿拉伯风格曲 Op.100 No.2（布格缪勒主题）", 2, 4, [
@@ -1604,6 +1756,7 @@
       // ========================
       const STORAGE_KEY = "piano_sight_reading_v1";
       const CUSTOM_SCORES_KEY = "piano_custom_scores_v1";
+      const CUSTOM_FOLDERS_KEY = "piano_custom_folders_v1";
 
       function todayStr() {
         const d = new Date();
@@ -1659,8 +1812,24 @@
         } catch (e) {}
       }
 
+      function loadCustomFolders() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_FOLDERS_KEY);
+          return raw ? JSON.parse(raw) : ["我的导入曲库"];
+        } catch (e) {
+          return ["我的导入曲库"];
+        }
+      }
+
+      function saveCustomFolders(list) {
+        try {
+          localStorage.setItem(CUSTOM_FOLDERS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
       const persist = loadState();
       let customScores = loadCustomScores();
+      let customFolders = loadCustomFolders();
 
       // ========================
       // 5. App Runtime State
@@ -1684,8 +1853,8 @@
         micStream: null,
         micRunning: false,
         micRaf: null,
-        micSensitivity: "high", // high | mid | low
-        micGainValue: 8.0, // Software preamp boost (crucial for iPad Safari quiet mic input!)
+        micSensitivity: "strict", // strict (anti-voice) | balanced | sensitive
+        micGainValue: 4.0, // Software preamp boost (4x default balances iPad pickup + low speech noise)
         micPreampNode: null,
         micSilentGain: null,
         micHistory: [],
@@ -1699,6 +1868,8 @@
       // Stage 2 Score Play-Along State
       const scoreState = {
         activeScoreId: BUILTIN_SCORES[0].id,
+        drawerOpen: false,
+        activeCategory: "全部",
         parsed: null,
         handMode: "both", // both | right | left
         steps: [],        // [{ measureIdx, measureNum, tick, notes: [...], hitMidis: Set }]
@@ -1947,36 +2118,92 @@
         }
       }
 
-      function renderScoreLibrary() {
-        const container = document.getElementById("scoreLibraryPills");
-        const all = getAllScores();
-        container.innerHTML = "";
-        all.forEach(s => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `score-pill${s.id === scoreState.activeScoreId ? " active" : ""}`;
-          btn.textContent = s.title;
+      function getAllCategories() {
+        const base = ["全部", "启蒙儿歌", "教材练习", "古典名曲"];
+        const extras = Array.from(new Set([...customFolders, ...customScores.map(s => s.category || "我的导入曲库")]));
+        return [...base, ...extras.filter(c => !base.includes(c))];
+      }
 
-          if (!s.builtin) {
+      function setLibraryDrawerOpen(open) {
+        scoreState.drawerOpen = open;
+        document.getElementById("scoreLibraryDrawer").classList.toggle("hidden", !open);
+        document.getElementById("libraryChevron").textContent = open ? "▴" : "▾";
+      }
+
+      function renderScoreLibrary() {
+        const all = getAllScores();
+        const activeObj = all.find(s => s.id === scoreState.activeScoreId) || all[0];
+        document.getElementById("librarySummaryLabel").textContent =
+          `📚 曲库目录（当前：${activeObj ? activeObj.title : ""} · 共 ${all.length} 首）`;
+
+        const cats = getAllCategories();
+        if (!cats.includes(scoreState.activeCategory)) scoreState.activeCategory = "全部";
+        const catRow = document.getElementById("scoreCatTabs");
+        catRow.innerHTML = "";
+        cats.forEach(cat => {
+          const count = cat === "全部"
+            ? all.length
+            : all.filter(item => (item.category || "我的导入曲库") === cat).length;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `cat-tab${scoreState.activeCategory === cat ? " active" : ""}`;
+          b.textContent = `${cat} (${count})`;
+          b.addEventListener("click", () => {
+            scoreState.activeCategory = cat;
+            renderScoreLibrary();
+          });
+          catRow.appendChild(b);
+        });
+
+        const folderSel = document.getElementById("uploadCategorySel");
+        const prevSel = folderSel.value;
+        const uploadFolders = Array.from(new Set([...customFolders, "启蒙儿歌", "教材练习", "古典名曲"]));
+        folderSel.innerHTML = uploadFolders.map(f => `<option value="${f}">${f}</option>`).join("");
+        if (prevSel && uploadFolders.includes(prevSel)) folderSel.value = prevSel;
+
+        const container = document.getElementById("scoreLibraryPills");
+        container.innerHTML = "";
+        const filtered = scoreState.activeCategory === "全部"
+          ? all
+          : all.filter(item => (item.category || "我的导入曲库") === scoreState.activeCategory);
+
+        if (!filtered.length) {
+          container.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;padding:10px 4px;">这个目录里还没有曲谱，点右上角「＋ 导入 MusicXML 曲谱」就能加进来。</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = `score-list-row${item.id === scoreState.activeScoreId ? " active" : ""}`;
+
+          const info = document.createElement("div");
+          info.innerHTML = `<span class="score-row-title">${item.title}</span><span class="score-row-cat">${item.category || "我的导入曲库"}</span>`;
+          row.appendChild(info);
+
+          if (!item.builtin) {
             const del = document.createElement("span");
             del.className = "score-del-x";
             del.textContent = "✕";
             del.title = "从曲库移除";
             del.addEventListener("click", (e) => {
               e.stopPropagation();
-              customScores = customScores.filter(item => item.id !== s.id);
+              customScores = customScores.filter(x => x.id !== item.id);
               saveCustomScores(customScores);
-              if (scoreState.activeScoreId === s.id) {
+              if (scoreState.activeScoreId === item.id) {
                 loadScoreById(BUILTIN_SCORES[0].id);
               } else {
                 renderScoreLibrary();
               }
             });
-            btn.appendChild(del);
+            row.appendChild(del);
           }
 
-          btn.addEventListener("click", () => loadScoreById(s.id));
-          container.appendChild(btn);
+          row.addEventListener("click", () => {
+            loadScoreById(item.id);
+            setLibraryDrawerOpen(false);
+          });
+          container.appendChild(row);
         });
       }
 
@@ -2906,26 +3133,33 @@
       // ========================
       // 14. Mic Pitch Detection (YIN Algorithm, iPad Safari Optimized)
       // ========================
+      function getMicProfile() {
+        // strict = strongest speech rejection (pure piano clarity + exact semitone tuning + 4-frame lock)
+        if (app.micSensitivity === "strict") {
+          return { rmsGate: 0.014, yinThresh: 0.095, maxCentDev: 0.22, requiredFrames: 4 };
+        }
+        if (app.micSensitivity === "balanced") {
+          return { rmsGate: 0.009, yinThresh: 0.13, maxCentDev: 0.28, requiredFrames: 3 };
+        }
+        return { rmsGate: 0.0045, yinThresh: 0.18, maxCentDev: 0.35, requiredFrames: 2 };
+      }
+
       function getMicRmsThreshold() {
-        if (app.micSensitivity === "high") return 0.0035;
-        if (app.micSensitivity === "mid") return 0.013;
-        return 0.026;
+        return getMicProfile().rmsGate;
       }
 
       function detectPitchYIN(buf, sampleRate) {
-        // Compute RMS volume
         let rms = 0;
         for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
         rms = Math.sqrt(rms / buf.length);
-        const rmsGate = getMicRmsThreshold();
-        if (rms < rmsGate) return { freq: -1, rms };
+        const prof = getMicProfile();
+        if (rms < prof.rmsGate) return { freq: -1, rms, clarity: 1 };
 
         const halfLen = Math.floor(buf.length / 2);
         const minTau = Math.max(2, Math.floor(sampleRate / 1400)); // ~F6
-        const maxTau = Math.min(halfLen - 2, Math.floor(sampleRate / 60)); // ~B1
+        const maxTau = Math.min(halfLen - 2, Math.floor(sampleRate / 65)); // ~C2
         const yinBuf = new Float32Array(maxTau + 1);
 
-        // Step 1: Difference function
         for (let tau = minTau; tau <= maxTau; tau++) {
           let sum = 0;
           for (let i = 0; i < halfLen; i += 2) {
@@ -2935,7 +3169,6 @@
           yinBuf[tau] = sum;
         }
 
-        // Step 2: Cumulative mean normalized difference (CMNDF)
         let runningSum = 0;
         yinBuf[0] = 1;
         for (let tau = 1; tau <= maxTau; tau++) {
@@ -2947,11 +3180,9 @@
           }
         }
 
-        // Step 3: Absolute threshold (first local minimum below 0.22)
-        const threshold = 0.22;
         let tauEstimate = -1;
         for (let tau = minTau; tau <= maxTau; tau++) {
-          if (yinBuf[tau] < threshold) {
+          if (yinBuf[tau] < prof.yinThresh) {
             while (tau + 1 <= maxTau && yinBuf[tau + 1] < yinBuf[tau]) {
               tau++;
             }
@@ -2960,9 +3191,8 @@
           }
         }
 
-        if (tauEstimate === -1) return { freq: -1, rms };
+        if (tauEstimate === -1) return { freq: -1, rms, clarity: 1 };
 
-        // Step 4: Parabolic interpolation for sharp frequency accuracy
         let betterTau = tauEstimate;
         if (tauEstimate > minTau && tauEstimate < maxTau) {
           const s0 = yinBuf[tauEstimate - 1];
@@ -2974,7 +3204,7 @@
           }
         }
 
-        return { freq: sampleRate / betterTau, rms };
+        return { freq: sampleRate / betterTau, rms, clarity: yinBuf[tauEstimate] };
       }
 
       async function enableMicMode() {
@@ -3058,28 +3288,41 @@
             const isSharpOnset = rms > getMicRmsThreshold() * 1.4 && rms > app.prevMicRms * 1.45;
             app.prevMicRms = app.prevMicRms * 0.72 + rms * 0.28;
 
-            if (freq > 60 && freq < 1400) {
-              const midi = Math.round(69 + 12 * Math.log2(freq / 440));
-              document.getElementById("micDetectedNote").textContent = midiToLabel(midi);
-              document.getElementById("micDetectedHz").textContent = `(${Math.round(freq)} Hz)`;
+            const prof = getMicProfile();
+            if (freq > 65 && freq < 1400) {
+              const exactMidi = 69 + 12 * Math.log2(freq / 440);
+              const midi = Math.round(exactMidi);
+              const centDev = Math.abs(exactMidi - midi);
 
-              app.micHistory.push(midi);
-              if (app.micHistory.length > 4) app.micHistory.shift();
+              // Reject gliding human speech (piano keys lock tightly to exact semitones)
+              if (centDev <= prof.maxCentDev) {
+                if (midi === app.lastMicMidi) {
+                  app.lastMicStableCount += 1;
+                } else {
+                  app.lastMicMidi = midi;
+                  app.lastMicStableCount = 1;
+                }
 
-              // Vote: at least 2 of last 3 frames agree on this MIDI note
-              const agreeCount = app.micHistory.filter(m => m === midi).length;
-              const now = performance.now();
-              const diffNoteCooldown = midi !== app.lastMicTriggeredMidi && (now - app.lastMicTriggerTime > 220);
-              const sameNoteRetrigger = midi === app.lastMicTriggeredMidi && (isSharpOnset ? (now - app.lastMicTriggerTime > 300) : (now - app.lastMicTriggerTime > 850));
+                if (app.lastMicStableCount >= prof.requiredFrames) {
+                  document.getElementById("micDetectedNote").textContent = midiToLabel(midi);
+                  document.getElementById("micDetectedHz").textContent = `(${Math.round(freq)} Hz · 琴音锁定)`;
 
-              if (agreeCount >= 2 && (diffNoteCooldown || sameNoteRetrigger)) {
-                app.lastMicTriggerTime = now;
-                app.lastMicTriggeredMidi = midi;
-                app.micHistory = [];
-                handleUserNoteInput(midi, "mic");
+                  const now = performance.now();
+                  const diffNoteCooldown = midi !== app.lastMicTriggeredMidi && (now - app.lastMicTriggerTime > 260);
+                  const sameNoteRetrigger = midi === app.lastMicTriggeredMidi && (isSharpOnset ? (now - app.lastMicTriggerTime > 340) : (now - app.lastMicTriggerTime > 950));
+
+                  if (diffNoteCooldown || sameNoteRetrigger) {
+                    app.lastMicTriggerTime = now;
+                    app.lastMicTriggeredMidi = midi;
+                    handleUserNoteInput(midi, "mic");
+                  }
+                }
+              } else {
+                app.lastMicStableCount = 0;
               }
-            } else if (rms < getMicRmsThreshold() * 0.75) {
-              app.micHistory = [];
+            } else if (rms < prof.rmsGate * 0.75) {
+              app.lastMicMidi = null;
+              app.lastMicStableCount = 0;
               app.lastMicTriggeredMidi = null;
             }
 
@@ -3226,8 +3469,8 @@
       document.getElementById("btnMicGain").addEventListener("click", (e) => {
         const steps = [
           { val: 2.0, label: "拾音放大：2× (电脑)" },
-          { val: 4.0, label: "拾音放大：4×" },
-          { val: 8.0, label: "拾音放大：8× (iPad推荐)" },
+          { val: 4.0, label: "拾音放大：4× (防人声推荐)" },
+          { val: 8.0, label: "拾音放大：8× (较远距离)" },
           { val: 16.0, label: "拾音放大：16× (超强)" }
         ];
         const curIdx = steps.findIndex(st => st.val === app.micGainValue);
@@ -3238,11 +3481,29 @@
       });
 
       document.getElementById("btnMicSens").addEventListener("click", (e) => {
-        const order = ["high", "mid", "low"];
-        const labels = { high: "灵敏度：高", mid: "灵敏度：中", low: "灵敏度：抗噪" };
+        const order = ["strict", "balanced", "sensitive"];
+        const labels = { strict: "防人声：严格", balanced: "防人声：标准", sensitive: "防人声：高灵敏" };
         const next = order[(order.indexOf(app.micSensitivity) + 1) % order.length];
         app.micSensitivity = next;
         e.currentTarget.textContent = labels[next];
+      });
+
+      document.getElementById("btnToggleLibrary").addEventListener("click", () => {
+        setLibraryDrawerOpen(!scoreState.drawerOpen);
+      });
+
+      document.getElementById("btnAddFolder").addEventListener("click", () => {
+        const inp = document.getElementById("newFolderInput");
+        const name = inp.value.trim();
+        if (!name) return;
+        if (!customFolders.includes(name)) {
+          customFolders.push(name);
+          saveCustomFolders(customFolders);
+        }
+        scoreState.activeCategory = name;
+        inp.value = "";
+        renderScoreLibrary();
+        document.getElementById("uploadCategorySel").value = name;
       });
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -3275,9 +3536,11 @@
             const fallbackName = file.name.replace(/\.(musicxml|xml)$/i, "");
             const parsed = parseMusicXML(xmlText, fallbackName);
             const newId = `custom_${Date.now()}`;
+            const targetCat = document.getElementById("uploadCategorySel").value || "我的导入曲库";
             customScores.push({
               id: newId,
               title: parsed.title,
+              category: targetCat,
               builtin: false,
               xml: xmlText
             });

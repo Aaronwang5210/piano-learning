@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小琴童 · 每日钢琴识谱与曲谱跟弹系统</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F1EC;
+      --border: #E5E0D5;
+      --text: #2C2C2A;
+      --text-muted: #6E6A61;
+      --primary: #3B6E5C;
+      --primary-light: #E7F2EE;
+      --primary-hover: #2E5849;
+      --accent: #D97706;
+      --accent-light: #FEF3C7;
+      --success: #16A34A;
+      --success-light: #DCFCE7;
+      --error: #DC2626;
+      --error-light: #FEE2E2;
+      --shadow-sm: 0 2px 8px rgba(44, 44, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(44, 44, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .input-mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      transition: all 0.18s ease;
+    }
+
+    .mode-pill:hover {
+      color: var(--text);
+    }
+
+    .mode-pill.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      display: inline-block;
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    .status-dot.listening {
+      background: var(--accent);
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      70% { box-shadow: 0 0 0 7px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+
+    /* Notice Banner for MIDI/Mic */
+    .conn-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--accent-light);
+      color: #78350F;
+    }
+
+    .conn-banner.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .conn-banner.success {
+      background: var(--success-light);
+      color: #14532D;
+      border-color: #BBF7D0;
+    }
+
+    .banner-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Tabs & Stats Row */
+    .nav-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .practice-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 42px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-btn.featured {
+      border-color: #B8D4C9;
+    }
+
+    .mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-chip strong {
+      color: var(--primary);
+    }
+
+    /* Practice Card */
+    .main-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mission-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .mission-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-chip.on {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3B6E5C, #16A34A);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 84px;
+      text-align: right;
+    }
+
+    /* Staff Canvas Area */
+    .staff-stage {
+      background: #FFFEFA;
+      border: 1.5px solid #EBE6DC;
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 210px;
+      overflow: hidden;
+    }
+
+    .staff-stage.grand-stage {
+      min-height: 270px;
+      padding: 10px 8px;
+    }
+
+    .staff-svg {
+      width: 100%;
+      max-width: 820px;
+      height: 195px;
+      display: block;
+      user-select: none;
+    }
+
+    .grand-svg {
+      width: 100%;
+      max-width: 960px;
+      height: 268px;
+      display: block;
+      user-select: none;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-anim {
+      animation: shake 0.32s ease;
+    }
+
+    /* Score Library Strip */
+    .score-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .score-library-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .score-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      transition: all 0.15s ease;
+    }
+
+    .score-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .score-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .score-del-x {
+      font-size: 12px;
+      opacity: 0.75;
+      margin-left: 2px;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .score-del-x:hover {
+      background: rgba(255, 255, 255, 0.25);
+      opacity: 1;
+    }
+
+    .upload-label-btn {
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      transition: all 0.15s ease;
+    }
+
+    .upload-label-btn:hover {
+      background: #D6EAE2;
+    }
+
+    .score-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hand-filter-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .hand-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .hand-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .measure-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .loop-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FFFDF7;
+      border: 1px solid #EAE2CE;
+      font-size: 13px;
+    }
+
+    .loop-bar.active {
+      background: var(--accent-light);
+      border-color: #F59E0B;
+    }
+
+    .loop-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .loop-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      min-height: 34px;
+      cursor: pointer;
+    }
+
+    .loop-count-badge {
+      background: var(--surface);
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Feedback Strip */
+    .feedback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      min-height: 54px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feedback-bar.ok {
+      background: var(--success-light);
+      border-color: #86EFAC;
+      color: #14532D;
+    }
+
+    .feedback-bar.err {
+      background: var(--error-light);
+      border-color: #FCA5A5;
+      color: #991B1B;
+    }
+
+    .feedback-text {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .action-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    /* Live Mic Pitch Meter */
+    .mic-meter-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #92400E;
+    }
+
+    .mic-meter-row.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .mic-bar-track {
+      width: 110px;
+      height: 8px;
+      background: #FDE68A;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mic-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #D97706;
+      transition: width 0.08s linear;
+    }
+
+    /* Piano Keyboard */
+    .keyboard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .keyboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .octave-shift-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .piano-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .piano-keys {
+      position: relative;
+      height: 148px;
+      min-width: 680px;
+      width: 100%;
+      display: flex;
+      user-select: none;
+    }
+
+    .white-key {
+      flex: 1;
+      height: 100%;
+      background: #FFFFFF;
+      border: 1px solid #CFC9BC;
+      border-radius: 0 0 8px 8px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      transition: background 0.1s ease, transform 0.06s ease;
+    }
+
+    .white-key:active,
+    .white-key.pressed {
+      background: #E8F0ED;
+      transform: translateY(2px);
+    }
+
+    .white-key.hint-target {
+      background: #FEF3C7;
+      border-color: #D97706;
+      box-shadow: inset 0 -6px 0 #D97706;
+    }
+
+    .white-key.correct-flash {
+      background: #BBF7D0;
+      border-color: #16A34A;
+    }
+
+    .white-key.wrong-flash {
+      background: #FECACA;
+      border-color: #DC2626;
+    }
+
+    .key-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8A857A;
+      pointer-events: none;
+    }
+
+    .middle-c-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-bottom: 4px;
+      pointer-events: none;
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      height: 60%;
+      background: linear-gradient(180deg, #3A3936 0%, #1F1E1C 100%);
+      border: 1px solid #141413;
+      border-radius: 0 0 6px 6px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      color: #D6D3CD;
+      font-size: 10px;
+      font-weight: 600;
+      transition: background 0.1s ease, transform 0.06s ease;
+    }
+
+    .black-key:active,
+    .black-key.pressed {
+      background: #4F6F63;
+      transform: translateY(2px);
+    }
+
+    .black-key.hint-target {
+      background: #D97706;
+      color: #fff;
+    }
+
+    .black-key.correct-flash {
+      background: #16A34A;
+      color: #fff;
+    }
+
+    .black-key.wrong-flash {
+      background: #DC2626;
+      color: #fff;
+    }
+
+    /* Report / Mistake View */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .mistake-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .mistake-item {
+      background: #FFF7ED;
+      border: 1px solid #FED7AA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mistake-note {
+      font-size: 15px;
+      font-weight: 700;
+      color: #9A3412;
+    }
+
+    .mistake-sub {
+      font-size: 12px;
+      color: #C2410C;
+    }
+
+    .mistake-count {
+      background: #EA580C;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* Completion Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 44, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border);
+    }
+
+    .stars-row {
+      font-size: 40px;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .modal-stat-item {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .modal-stat-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .modal-stat-item strong {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 680px) {
+      .app-shell {
+        padding: 10px 10px 18px;
+      }
+      .top-bar {
+        padding: 10px 12px;
+      }
+      .piano-keys {
+        height: 128px;
+      }
+      .staff-svg {
+        height: 175px;
+      }
+      .grand-svg {
+        height: 235px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Input Selector -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">♪</div>
+        <div>
+          <h1 class="brand-title">小琴童 · 每日识谱与曲谱跟弹</h1>
+          <p class="brand-sub">iPad 琴谱架专用 · MusicXML 曲谱跟弹 + 实时纠错 + 每日识谱作业</p>
+        </div>
+      </div>
+
+      <div class="input-mode-group" role="group" aria-label="弹奏识别方式">
+        <button class="mode-pill active" id="btnModeTouch" type="button">
+          <span class="status-dot connected" id="dotTouch"></span>屏幕琴键
+        </button>
+        <button class="mode-pill" id="btnModeMic" type="button">
+          <span class="status-dot" id="dotMic"></span>麦克风听电钢
+        </button>
+        <button class="mode-pill" id="btnModeMidi" type="button">
+          <span class="status-dot" id="dotMidi"></span>电钢 MIDI 直连
+        </button>
+      </div>
+    </header>
+
+    <!-- Connection / iPad Tip Banner -->
+    <div class="conn-banner" id="connBanner">
+      <span id="connBannerText">提示信息</span>
+      <button class="banner-btn" id="btnBannerAction" type="button">切换模式</button>
+    </div>
+
+    <!-- Practice Tabs + Quick Stats -->
+    <div class="nav-stats-row">
+      <div class="practice-tabs" role="tablist">
+        <button class="tab-btn featured active" data-tab="score" type="button">🎼 曲谱跟弹 (MusicXML)</button>
+        <button class="tab-btn" data-tab="daily" type="button">今日作业 (20题)</button>
+        <button class="tab-btn" data-tab="treble" type="button">高音谱号专项</button>
+        <button class="tab-btn" data-tab="bass" type="button">低音谱号加强</button>
+        <button class="tab-btn" data-tab="sight" type="button">防背谱视奏短句</button>
+        <button class="tab-btn" data-tab="mistakes" type="button">错音本与打卡</button>
+      </div>
+
+      <div class="mini-stats">
+        <div class="stat-chip">🔥 连续打卡 <strong id="statStreak">0</strong> 天</div>
+        <div class="stat-chip">🎯 今日正确率 <strong id="statAcc">--</strong></div>
+      </div>
+    </div>
+
+    <!-- Mic Live Status (Shared across Score & Practice views) -->
+    <div class="mic-meter-row" id="micMeterRow">
+      <div>
+        🎤 <strong>麦克风监听中</strong>：请在电钢琴上清晰弹奏目标音符（当前识别：<strong id="micDetectedNote">等待声音…</strong>）
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>音量</span>
+        <div class="mic-bar-track"><div class="mic-bar-fill" id="micBarFill"></div></div>
+      </div>
+    </div>
+
+    <!-- NEW: Stage 2 MusicXML Score Play-Along View -->
+    <section class="main-card" id="scoreView">
+      <div class="card-header">
+        <div class="mission-info">
+          <span class="mission-badge">等待模式跟弹</span>
+          <h2 class="mission-title" id="scoreTitleDisplay">小星星（双手入门版）</h2>
+        </div>
+
+        <div class="toggles-row">
+          <button class="toggle-chip" id="toggleScoreLabels" type="button">音名提示：关</button>
+          <button class="toggle-chip on" id="toggleScoreKeyGuide" type="button">琴键引导：开</button>
+        </div>
+      </div>
+
+      <!-- Score Library & MusicXML Upload Bar -->
+      <div class="score-toolbar">
+        <div class="score-library-pills" id="scoreLibraryPills"></div>
+        <div>
+          <label class="upload-label-btn" for="musicXmlInput">＋ 导入 MusicXML 曲谱 (.xml / .musicxml)</label>
+          <input type="file" id="musicXmlInput" accept=".xml,.musicxml,text/xml,application/xml" style="display:none;" />
+        </div>
+      </div>
+
+      <!-- Hand Filter & Measure Navigation -->
+      <div class="score-controls-row">
+        <div class="hand-filter-group" role="group" aria-label="左右手练习模式">
+          <button class="hand-btn active" data-hand="both" type="button">双手合奏</button>
+          <button class="hand-btn" data-hand="right" type="button">只练右手 (高音)</button>
+          <button class="hand-btn" data-hand="left" type="button">只练左手 (低音)</button>
+        </div>
+
+        <div class="measure-nav">
+          <button class="action-btn" id="btnPrevPage" type="button" style="min-height:32px;padding:4px 10px;">◀ 上4小节</button>
+          <span id="scorePageInfo">第 1 – 4 小节</span>
+          <button class="action-btn" id="btnNextPage" type="button" style="min-height:32px;padding:4px 10px;">下4小节 ▶</button>
+        </div>
+      </div>
+
+      <!-- Measure A-B Loop Bar -->
+      <div class="loop-bar" id="loopBar">
+        <div class="loop-controls">
+          <button class="toggle-chip" id="btnToggleLoop" type="button">🔁 小节循环：关</button>
+          <label for="loopStartSel" style="font-weight:600;color:var(--text-muted);">从</label>
+          <select class="loop-select" id="loopStartSel" aria-label="起始小节"></select>
+          <label for="loopEndSel" style="font-weight:600;color:var(--text-muted);">到</label>
+          <select class="loop-select" id="loopEndSel" aria-label="结束小节"></select>
+          <button class="action-btn" id="btnLoopWeakest" type="button" style="min-height:34px;padding:5px 10px;font-size:12px;">🎯 一键循环错音小节</button>
+        </div>
+        <span class="loop-count-badge hidden" id="loopCountBadge">已循环 0 遍</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="scoreProgressFill"></div>
+        </div>
+        <div class="progress-label" id="scoreProgressLabel">第 1 / 16 拍</div>
+      </div>
+
+      <!-- Grand Staff SVG Stage -->
+      <div class="staff-stage grand-stage" id="scoreStage">
+        <svg class="grand-svg" id="grandStaffSvg" viewBox="0 0 940 268" role="img" aria-label="大谱表曲谱跟弹显示区"></svg>
+      </div>
+
+      <!-- Real-Time Score Feedback Bar -->
+      <div class="feedback-bar" id="scoreFeedbackBar">
+        <div class="feedback-text" id="scoreFeedbackText">
+          🎹 等待模式已就绪：弹对绿色框里的音符，光标会自动前进！
+        </div>
+        <div class="feedback-actions">
+          <button class="action-btn" id="btnPlayDemo" type="button">🔊 示范听一遍</button>
+          <button class="action-btn" id="btnScoreHint" type="button">💡 提示当前琴键</button>
+          <button class="action-btn primary" id="btnRestartScore" type="button">⏮ 从头重弹</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Practice View (V1 Sight-Reading Homework) -->
+    <main class="main-card hidden" id="practiceView">
+      <div class="card-header">
+        <div class="mission-info">
+          <span class="mission-badge" id="missionBadge">每日必练</span>
+          <h2 class="mission-title" id="missionTitle">今日综合识谱作业（高音 + 低音 + 错音复练）</h2>
+        </div>
+
+        <div class="toggles-row">
+          <button class="toggle-chip" id="toggleSharps" type="button">升降号黑键：关</button>
+          <button class="toggle-chip" id="toggleLabels" type="button">音名提示：关</button>
+          <button class="toggle-chip on" id="toggleSound" type="button">标准音提示：开</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">第 1 / 20 题</div>
+      </div>
+
+      <!-- SVG Staff Stage -->
+      <div class="staff-stage" id="staffStage">
+        <svg class="staff-svg" id="staffSvg" viewBox="0 0 760 195" role="img" aria-label="五线谱识谱显示区"></svg>
+      </div>
+
+      <!-- Real-Time Feedback Bar -->
+      <div class="feedback-bar" id="feedbackBar">
+        <div class="feedback-text" id="feedbackText">
+          👀 请看五线谱上的音符，在电钢琴或下方琴键上弹出来
+        </div>
+        <div class="feedback-actions">
+          <button class="action-btn" id="btnPlayRef" type="button">🔊 听一下标准音</button>
+          <button class="action-btn" id="btnShowHint" type="button">💡 提示琴键位置</button>
+          <button class="action-btn primary" id="btnSkipOrNext" type="button">换一组题</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mistake Book & Parent Report View -->
+    <section class="main-card hidden" id="mistakesView">
+      <div class="card-header">
+        <div class="mission-info">
+          <span class="mission-badge">家长查看</span>
+          <h2 class="mission-title">孩子的错音本与每日打卡统计</h2>
+        </div>
+        <div class="feedback-actions">
+          <button class="action-btn primary" id="btnDrillMistakes" type="button">🎯 专项消灭错音</button>
+          <button class="action-btn" id="btnResetMistakes" type="button">清空错音记录</button>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="kpi-box">
+          <span class="kpi-label">连续打卡天数</span>
+          <span class="kpi-val" id="repStreak">0 天</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">累计识谱题数</span>
+          <span class="kpi-val" id="repTotal">0 题</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">历史总正确率</span>
+          <span class="kpi-val" id="repAcc">--</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">今日已完成作业</span>
+          <span class="kpi-val" id="repDailyDone">未完成</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin:6px 0 10px;font-size:15px;">最容易认错的音符（系统会自动加入次日作业）</h3>
+        <div class="mistake-list" id="mistakeList"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Piano Keyboard -->
+    <section class="keyboard-card" id="keyboardCard">
+      <div class="keyboard-header">
+        <span>🎹 <strong>可视化琴键</strong>（绿色圆点为中央 C4 · 弹错或开启引导时会用黄色标出目标琴键）</span>
+        <div class="octave-shift-group">
+          <button class="toggle-chip on" id="btnRangeMid" type="button">低音 + 中音 (C2–C6)</button>
+          <button class="toggle-chip" id="btnRangeCompact" type="button">大琴键视图 (C3–C5)</button>
+        </div>
+      </div>
+      <div class="piano-scroll">
+        <div class="piano-keys" id="pianoKeys"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Completion Modal -->
+  <div class="modal-backdrop" id="completeModal">
+    <div class="modal-box">
+      <div class="stars-row" id="modalStars">⭐⭐⭐</div>
+      <h2 class="modal-title" id="modalTitle">太棒了！练习完成！</h2>
+      <p class="modal-desc" id="modalDesc">又向独立看谱迈进了一大步，明天继续保持！</p>
+      <div class="modal-stats">
+        <div class="modal-stat-item">
+          <span id="mLabel1">完成题数</span>
+          <strong id="mCount">20</strong>
+        </div>
+        <div class="modal-stat-item">
+          <span>一次弹对率</span>
+          <strong id="mAcc">95%</strong>
+        </div>
+        <div class="modal-stat-item">
+          <span>连续打卡</span>
+          <strong id="mStreak">1天</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="action-btn" id="btnModalMistakes" type="button">查看错音本</button>
+        <button class="action-btn primary" id="btnModalAgain" type="button">再来一组巩固</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ========================
+      // 1. Music Theory & Notes
+      // ========================
+      const NOTE_NAMES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      const SOLFEGE = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+      const LETTER_TO_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+
+      function makeNote(letter, octave, accidental, clef) {
+        const midi = (octave + 1) * 12 + LETTER_TO_SEMITONE[letter] + accidental;
+        const diatonic = octave * 7 + LETTERS.indexOf(letter);
+        const accSign = accidental === 1 ? "#" : accidental === -1 ? "b" : "";
+        const displayAcc = accidental === 1 ? "♯" : accidental === -1 ? "♭" : "";
+        const name = `${letter}${accSign}${octave}`;
+        const cnSolfege = `${displayAcc}${SOLFEGE[letter]}`;
+        return {
+          id: `${clef}_${name}`,
+          clef,
+          letter,
+          octave,
+          accidental,
+          midi,
+          diatonic,
+          name,
+          displayName: `${letter}${displayAcc}${octave} (${cnSolfege})`
+        };
+      }
+
+      function midiToLabel(midi) {
+        const octave = Math.floor(midi / 12) - 1;
+        const pc = ((midi % 12) + 12) % 12;
+        const raw = NOTE_NAMES_SHARP[pc];
+        const base = raw[0];
+        const isSharp = raw.length > 1;
+        return `${raw}${octave} (${isSharp ? "♯" : ""}${SOLFEGE[base]})`;
+      }
+
+      function buildNotePool(clef, includeAccidentals) {
+        const pool = [];
+        const range = clef === "treble"
+          ? { minOct: 4, minIdx: 0, maxOct: 5, maxIdx: 5 } // C4 to A5
+          : { minOct: 2, minIdx: 2, maxOct: 4, maxIdx: 0 }; // E2 to C4
+
+        for (let oct = range.minOct; oct <= range.maxOct; oct++) {
+          for (let i = 0; i < 7; i++) {
+            if (oct === range.minOct && i < range.minIdx) continue;
+            if (oct === range.maxOct && i > range.maxIdx) continue;
+            const letter = LETTERS[i];
+            pool.push(makeNote(letter, oct, 0, clef));
+            if (includeAccidentals) {
+              if (letter === "F" || letter === "C" || letter === "G") {
+                pool.push(makeNote(letter, oct, 1, clef));
+              }
+              if (letter === "B" || letter === "E") {
+                pool.push(makeNote(letter, oct, -1, clef));
+              }
+            }
+          }
+        }
+        return pool;
+      }
+
+      // ========================
+      // 2. Built-in MusicXML Scores (Real MusicXML parsed by the same engine)
+      // ========================
+      function buildSimpleGrandXML(title, beats, beatType, measuresSpec) {
+        // measuresSpec: array of { rh: [[step, oct, dur, type, alter?], ...], lh: [[step, oct, dur, type, alter?], ...] }
+        const noteXml = (n, staff) => {
+          const [step, oct, dur, type, alter = 0] = n;
+          if (step === "R") {
+            return `<note><rest/><duration>${dur}</duration><type>${type}</type><staff>${staff}</staff></note>`;
+          }
+          const altTag = alter !== 0 ? `<alter>${alter}</alter>` : "";
+          return `<note><pitch><step>${step}</step>${altTag}<octave>${oct}</octave></pitch><duration>${dur}</duration><type>${type}</type><staff>${staff}</staff></note>`;
+        };
+        const mXml = measuresSpec.map((m, idx) => {
+          const attr = idx === 0
+            ? `<attributes><divisions>2</divisions><key><fifths>0</fifths></key><time><beats>${beats}</beats><beat-type>${beatType}</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>`
+            : "";
+          const rhTotal = m.rh.reduce((s, n) => s + n[2], 0);
+          const rhStr = m.rh.map(n => noteXml(n, 1)).join("");
+          const lhStr = m.lh.map(n => noteXml(n, 2)).join("");
+          return `<measure number="${idx + 1}">${attr}${rhStr}<backup><duration>${rhTotal}</duration></backup>${lhStr}</measure>`;
+        }).join("");
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>${title}</work-title></work>
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">${mXml}</part>
+</score-partwise>`;
+      }
+
+      const BUILTIN_SCORES = [
+        {
+          id: "builtin_twinkle",
+          title: "小星星（双手入门）",
+          builtin: true,
+          xml: buildSimpleGrandXML("小星星（双手入门）", 4, 4, [
+            { rh: [["C",4,2,"quarter"],["C",4,2,"quarter"],["G",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["A",4,2,"quarter"],["A",4,2,"quarter"],["G",4,4,"half"]], lh: [["F",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["F",4,2,"quarter"],["F",4,2,"quarter"],["E",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["D",3,4,"half"],["C",3,4,"half"]] },
+            { rh: [["D",4,2,"quarter"],["D",4,2,"quarter"],["C",4,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] },
+            { rh: [["G",4,2,"quarter"],["G",4,2,"quarter"],["F",4,2,"quarter"],["F",4,2,"quarter"]], lh: [["E",3,4,"half"],["D",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["D",4,4,"half"]], lh: [["C",3,4,"half"],["G",2,4,"half"]] },
+            { rh: [["C",4,2,"quarter"],["C",4,2,"quarter"],["G",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["A",4,2,"quarter"],["A",4,2,"quarter"],["G",4,4,"half"]], lh: [["F",3,4,"half"],["C",3,4,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_ode",
+          title: "欢乐颂（贝多芬）",
+          builtin: true,
+          xml: buildSimpleGrandXML("欢乐颂（贝多芬 · 双手简易）", 4, 4, [
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["F",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,8,"whole"]] },
+            { rh: [["G",4,2,"quarter"],["F",4,2,"quarter"],["E",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["G",2,8,"whole"]] },
+            { rh: [["C",4,2,"quarter"],["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["C",3,4,"half"],["G",2,4,"half"]] },
+            { rh: [["E",4,3,"quarter"],["D",4,1,"eighth"],["D",4,4,"half"]], lh: [["G",2,8,"whole"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["F",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,8,"whole"]] },
+            { rh: [["G",4,2,"quarter"],["F",4,2,"quarter"],["E",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["G",2,8,"whole"]] },
+            { rh: [["C",4,2,"quarter"],["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["C",3,4,"half"],["F",3,4,"half"]] },
+            { rh: [["D",4,2,"quarter"],["C",4,2,"quarter"],["C",4,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_beyer",
+          title: "拜厄双手交替练习",
+          builtin: true,
+          xml: buildSimpleGrandXML("拜厄双手交替练习（专治低音识谱）", 4, 4, [
+            { rh: [["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["F",4,2,"quarter"]], lh: [["R",0,8,"whole"]] },
+            { rh: [["G",4,4,"half"],["E",4,4,"half"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["R",0,8,"whole"]], lh: [["C",3,2,"quarter"],["D",3,2,"quarter"],["E",3,2,"quarter"],["F",3,2,"quarter"]] },
+            { rh: [["E",4,4,"half"],["C",4,4,"half"]], lh: [["G",3,4,"half"],["C",3,4,"half"]] },
+            { rh: [["G",4,2,"quarter"],["F",4,2,"quarter"],["E",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["E",3,4,"half"],["G",2,4,"half"]] },
+            { rh: [["C",4,2,"quarter"],["E",4,2,"quarter"],["G",4,4,"half"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["F",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["F",3,4,"half"],["G",2,4,"half"]] },
+            { rh: [["D",4,2,"quarter"],["B",4,2,"quarter"],["C",5,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] }
+          ])
+        }
+      ];
+
+      // ========================
+      // 3. MusicXML Parser
+      // ========================
+      function parseMusicXML(xmlText, fallbackTitle = "未命名曲谱") {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, "application/xml");
+        if (doc.querySelector("parsererror")) {
+          throw new Error("MusicXML 格式解析失败，请确认上传的是标准未压缩的 .xml 或 .musicxml 文件。");
+        }
+
+        const workTitle = doc.querySelector("work-title")?.textContent?.trim();
+        const movTitle = doc.querySelector("movement-title")?.textContent?.trim();
+        const title = workTitle || movTitle || fallbackTitle;
+
+        const part = doc.querySelector("part");
+        if (!part) throw new Error("文件中未找到有效的乐谱声部 (<part>)。");
+
+        const measureEls = Array.from(part.querySelectorAll("measure"));
+        let divisions = 2;
+        let fifths = 0;
+        let beats = 4;
+        let beatType = 4;
+        const staffClefs = { 1: "treble", 2: "bass" };
+
+        const measures = [];
+
+        measureEls.forEach((mEl, mIdx) => {
+          const mNum = parseInt(mEl.getAttribute("number"), 10) || (mIdx + 1);
+          const attr = mEl.querySelector("attributes");
+          if (attr) {
+            const divEl = attr.querySelector("divisions");
+            if (divEl) divisions = Math.max(1, parseInt(divEl.textContent, 10) || divisions);
+            const fEl = attr.querySelector("key > fifths");
+            if (fEl) fifths = parseInt(fEl.textContent, 10) || 0;
+            const bEl = attr.querySelector("time > beats");
+            const btEl = attr.querySelector("time > beat-type");
+            if (bEl && btEl) {
+              beats = parseInt(bEl.textContent, 10) || 4;
+              beatType = parseInt(btEl.textContent, 10) || 4;
+            }
+            attr.querySelectorAll("clef").forEach(cEl => {
+              const num = parseInt(cEl.getAttribute("number"), 10) || 1;
+              const sign = cEl.querySelector("sign")?.textContent?.trim();
+              if (sign === "F") staffClefs[num] = "bass";
+              else if (sign === "G") staffClefs[num] = "treble";
+            });
+          }
+
+          let cursorTick = 0;
+          let lastNoteStartTick = 0;
+          const rawNotes = [];
+
+          Array.from(mEl.children).forEach(child => {
+            const tag = child.tagName.toLowerCase();
+            if (tag === "backup") {
+              const dur = parseInt(child.querySelector("duration")?.textContent, 10) || 0;
+              cursorTick = Math.max(0, cursorTick - dur);
+            } else if (tag === "forward") {
+              const dur = parseInt(child.querySelector("duration")?.textContent, 10) || 0;
+              cursorTick += dur;
+            } else if (tag === "note") {
+              const isChord = !!child.querySelector("chord");
+              const isRest = !!child.querySelector("rest");
+              const dur = parseInt(child.querySelector("duration")?.textContent, 10) || divisions;
+              const startTick = isChord ? lastNoteStartTick : cursorTick;
+              if (!isChord) {
+                lastNoteStartTick = cursorTick;
+                cursorTick += dur;
+              }
+
+              // Skip tie continuations (not re-struck)
+              const tieStop = Array.from(child.querySelectorAll("tie")).some(t => t.getAttribute("type") === "stop");
+              if (isRest || tieStop) return;
+
+              const pitch = child.querySelector("pitch");
+              if (!pitch) return;
+
+              const step = pitch.querySelector("step")?.textContent?.trim() || "C";
+              const octave = parseInt(pitch.querySelector("octave")?.textContent, 10);
+              const alter = parseInt(pitch.querySelector("alter")?.textContent, 10) || 0;
+              const staffNum = parseInt(child.querySelector("staff")?.textContent, 10) || 1;
+              const clef = staffClefs[staffNum] || (staffNum === 2 ? "bass" : "treble");
+              const type = child.querySelector("type")?.textContent?.trim() || "quarter";
+
+              if (!LETTERS.includes(step) || Number.isNaN(octave)) return;
+              const nObj = makeNote(step, octave, alter, clef);
+              rawNotes.push({
+                ...nObj,
+                measure: mNum,
+                measureIdx: mIdx,
+                staff: staffNum,
+                tick: startTick,
+                duration: dur,
+                durationBeats: dur / divisions,
+                type
+              });
+            }
+          });
+
+          const totalTicks = Math.max(beats * divisions, rawNotes.reduce((mx, n) => Math.max(mx, n.tick + n.duration), 0));
+          measures.push({
+            number: mNum,
+            index: mIdx,
+            divisions,
+            totalTicks,
+            notes: rawNotes
+          });
+        });
+
+        return { title, fifths, beats, beatType, measures };
+      }
+
+      // ========================
+      // 4. Persistent Storage
+      // ========================
+      const STORAGE_KEY = "piano_sight_reading_v1";
+      const CUSTOM_SCORES_KEY = "piano_custom_scores_v1";
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function loadState() {
+        const fallback = {
+          streak: 0,
+          lastPracticeDate: "",
+          dailyCompletedDate: "",
+          totalAttempts: 0,
+          totalFirstTryCorrect: 0,
+          todayAttempts: 0,
+          todayCorrect: 0,
+          todayDate: todayStr(),
+          mistakes: {}
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(fallback, parsed);
+          if (merged.todayDate !== todayStr()) {
+            merged.todayDate = todayStr();
+            merged.todayAttempts = 0;
+            merged.todayCorrect = 0;
+          }
+          return merged;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
+        } catch (e) {}
+      }
+
+      function loadCustomScores() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_SCORES_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustomScores(list) {
+        try {
+          localStorage.setItem(CUSTOM_SCORES_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      const persist = loadState();
+      let customScores = loadCustomScores();
+
+      // ========================
+      // 5. App Runtime State
+      // ========================
+      const app = {
+        tab: "score", // score | daily | treble | bass | sight | mistakes | drill
+        inputMode: "touch", // touch | mic | midi
+        includeSharps: false,
+        showLabels: false,
+        soundEnabled: true,
+        compactRange: false,
+        queue: [],
+        index: 0,
+        hadErrorOnCurrent: false,
+        sessionFirstTryCorrect: 0,
+        sessionTotal: 0,
+        hintActive: false,
+        wrongNoteFlash: null,
+        midiAccess: null,
+        midiDeviceName: "",
+        micStream: null,
+        micRunning: false,
+        micRaf: null,
+        lastMicMidi: null,
+        lastMicStableCount: 0,
+        lastMicTriggerTime: 0,
+        lastMicTriggeredMidi: null
+      };
+
+      // Stage 2 Score Play-Along State
+      const scoreState = {
+        activeScoreId: BUILTIN_SCORES[0].id,
+        parsed: null,
+        handMode: "both", // both | right | left
+        steps: [],        // [{ measureIdx, measureNum, tick, notes: [...], hitMidis: Set }]
+        stepIndex: 0,
+        pageIndex: 0,     // 4 measures per page
+        measuresPerPage: 4,
+        showLabels: false,
+        keyGuide: true,
+        wrongFlash: false,
+        hadErrorOnStep: false,
+        firstTrySteps: 0,
+        measureErrors: {}, // measureNum -> error count
+        loopEnabled: false,
+        loopStart: 1,
+        loopEnd: 2,
+        loopCount: 0,
+        demoTimer: null,
+        isPlayingDemo: false
+      };
+
+      // ========================
+      // 6. Web Audio Piano Synth
+      // ========================
+      let audioCtx = null;
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function playPianoNote(midi, duration = 0.85, gainScale = 0.25) {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freq = midiToFreq(midi);
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(gainScale, now + 0.014);
+        master.gain.exponentialRampToValueAtTime(gainScale * 0.35, now + 0.22);
+        master.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        master.connect(ctx.destination);
+
+        const harmonics = [
+          { mult: 1, type: "triangle", vol: 1.0 },
+          { mult: 2, type: "sine", vol: 0.36 },
+          { mult: 3, type: "sine", vol: 0.14 }
+        ];
+
+        harmonics.forEach(h => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = h.type;
+          osc.frequency.setValueAtTime(freq * h.mult, now);
+          g.gain.setValueAtTime(h.vol, now);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        });
+      }
+
+      function playSuccessChime() {
+        if (!app.soundEnabled) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [72, 76, 79].forEach((m, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(midiToFreq(m), now + i * 0.08);
+          g.gain.setValueAtTime(0.001, now + i * 0.08);
+          g.gain.linearRampToValueAtTime(0.14, now + i * 0.08 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.35);
+        });
+      }
+
+      // ========================
+      // 7. Score Library & Steps Builder
+      // ========================
+      function getAllScores() {
+        return [...BUILTIN_SCORES, ...customScores];
+      }
+
+      function syncLoopSelectors() {
+        if (!scoreState.parsed) return;
+        const total = scoreState.parsed.measures.length;
+        const startSel = document.getElementById("loopStartSel");
+        const endSel = document.getElementById("loopEndSel");
+
+        scoreState.loopStart = Math.max(1, Math.min(scoreState.loopStart, total));
+        scoreState.loopEnd = Math.max(scoreState.loopStart, Math.min(scoreState.loopEnd, total));
+
+        const opts = scoreState.parsed.measures
+          .map((m, idx) => `<option value="${idx + 1}">第 ${m.number} 小节</option>`)
+          .join("");
+        startSel.innerHTML = opts;
+        endSel.innerHTML = opts;
+        startSel.value = String(scoreState.loopStart);
+        endSel.value = String(scoreState.loopEnd);
+
+        const btn = document.getElementById("btnToggleLoop");
+        const bar = document.getElementById("loopBar");
+        const badge = document.getElementById("loopCountBadge");
+        btn.classList.toggle("on", scoreState.loopEnabled);
+        bar.classList.toggle("active", scoreState.loopEnabled);
+        btn.textContent = scoreState.loopEnabled
+          ? `🔁 小节循环：开（${scoreState.loopStart}–${scoreState.loopEnd}）`
+          : "🔁 小节循环：关";
+        badge.classList.toggle("hidden", !scoreState.loopEnabled);
+        badge.textContent = `已循环 ${scoreState.loopCount} 遍`;
+      }
+
+      function buildScoreSteps(preserveErrors = false) {
+        if (!scoreState.parsed) return;
+        const steps = [];
+        const startIdx = scoreState.loopEnabled ? (scoreState.loopStart - 1) : 0;
+        const endIdx = scoreState.loopEnabled ? (scoreState.loopEnd - 1) : (scoreState.parsed.measures.length - 1);
+
+        scoreState.parsed.measures.forEach((m, mIdx) => {
+          if (mIdx < startIdx || mIdx > endIdx) return;
+          const byTick = new Map();
+          m.notes.forEach(n => {
+            if (scoreState.handMode === "right" && n.staff !== 1) return;
+            if (scoreState.handMode === "left" && n.staff !== 2) return;
+            if (!byTick.has(n.tick)) byTick.set(n.tick, []);
+            byTick.get(n.tick).push(n);
+          });
+          const sortedTicks = Array.from(byTick.keys()).sort((a, b) => a - b);
+          sortedTicks.forEach(tick => {
+            const notes = byTick.get(tick);
+            if (notes.length) {
+              steps.push({
+                measureIdx: mIdx,
+                measureNum: m.number,
+                tick,
+                notes,
+                hitMidis: new Set()
+              });
+            }
+          });
+        });
+
+        scoreState.steps = steps;
+        scoreState.stepIndex = 0;
+        scoreState.pageIndex = Math.floor(startIdx / scoreState.measuresPerPage);
+        scoreState.wrongFlash = false;
+        scoreState.hadErrorOnStep = false;
+        scoreState.firstTrySteps = 0;
+        if (!preserveErrors) {
+          scoreState.measureErrors = {};
+        }
+        syncLoopSelectors();
+        resetScoreFeedback();
+      }
+
+      function loadScoreById(id) {
+        stopDemoPlayback();
+        const found = getAllScores().find(s => s.id === id) || BUILTIN_SCORES[0];
+        try {
+          scoreState.parsed = parseMusicXML(found.xml, found.title);
+          scoreState.activeScoreId = found.id;
+          scoreState.loopEnabled = false;
+          scoreState.loopStart = 1;
+          scoreState.loopEnd = Math.min(2, scoreState.parsed.measures.length);
+          scoreState.loopCount = 0;
+          document.getElementById("scoreTitleDisplay").textContent = scoreState.parsed.title;
+          buildScoreSteps();
+          renderScoreLibrary();
+          renderAll();
+        } catch (err) {
+          showBanner(err.message, false, "", null);
+        }
+      }
+
+      function renderScoreLibrary() {
+        const container = document.getElementById("scoreLibraryPills");
+        const all = getAllScores();
+        container.innerHTML = "";
+        all.forEach(s => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `score-pill${s.id === scoreState.activeScoreId ? " active" : ""}`;
+          btn.textContent = s.title;
+
+          if (!s.builtin) {
+            const del = document.createElement("span");
+            del.className = "score-del-x";
+            del.textContent = "✕";
+            del.title = "从曲库移除";
+            del.addEventListener("click", (e) => {
+              e.stopPropagation();
+              customScores = customScores.filter(item => item.id !== s.id);
+              saveCustomScores(customScores);
+              if (scoreState.activeScoreId === s.id) {
+                loadScoreById(BUILTIN_SCORES[0].id);
+              } else {
+                renderScoreLibrary();
+              }
+            });
+            btn.appendChild(del);
+          }
+
+          btn.addEventListener("click", () => loadScoreById(s.id));
+          container.appendChild(btn);
+        });
+      }
+
+      function resetScoreFeedback() {
+        const fbBar = document.getElementById("scoreFeedbackBar");
+        const fbText = document.getElementById("scoreFeedbackText");
+        fbBar.className = "feedback-bar";
+        fbText.textContent = "🎹 等待模式已就绪：弹对绿色框里的音符，光标会自动前进！";
+      }
+
+      function stopDemoPlayback() {
+        if (scoreState.demoTimer) {
+          clearTimeout(scoreState.demoTimer);
+          scoreState.demoTimer = null;
+        }
+        scoreState.isPlayingDemo = false;
+        const btn = document.getElementById("btnPlayDemo");
+        if (btn) btn.textContent = "🔊 示范听一遍";
+      }
+
+      function toggleDemoPlayback() {
+        if (scoreState.isPlayingDemo) {
+          stopDemoPlayback();
+          return;
+        }
+        if (!scoreState.steps.length) return;
+        scoreState.isPlayingDemo = true;
+        document.getElementById("btnPlayDemo").textContent = "⏹ 停止示范";
+
+        let playIdx = scoreState.stepIndex >= scoreState.steps.length ? 0 : scoreState.stepIndex;
+
+        const playNext = () => {
+          if (!scoreState.isPlayingDemo || playIdx >= scoreState.steps.length) {
+            stopDemoPlayback();
+            return;
+          }
+          const st = scoreState.steps[playIdx];
+          scoreState.stepIndex = playIdx;
+          scoreState.pageIndex = Math.floor(st.measureIdx / scoreState.measuresPerPage);
+          renderScoreGrandStaff();
+          renderScoreProgress();
+
+          st.notes.forEach(n => {
+            playPianoNote(n.midi, Math.max(0.45, n.durationBeats * 0.48), 0.22);
+            flashKey(n.midi, "correct-flash", 320);
+          });
+
+          const minBeats = Math.min(...st.notes.map(n => n.durationBeats || 1));
+          const ms = Math.max(320, Math.round(minBeats * 520));
+          playIdx += 1;
+          scoreState.demoTimer = setTimeout(playNext, ms);
+        };
+        playNext();
+      }
+
+      // ========================
+      // 8. Grand Staff SVG Renderer (Stage 2)
+      // ========================
+      function renderScoreGrandStaff() {
+        const svg = document.getElementById("grandStaffSvg");
+        if (!scoreState.parsed) return;
+
+        const parsed = scoreState.parsed;
+        const totalMeasures = parsed.measures.length;
+        const perPage = scoreState.measuresPerPage;
+        const startM = scoreState.pageIndex * perPage;
+        const endM = Math.min(totalMeasures, startM + perPage);
+        const visibleMeasures = parsed.measures.slice(startM, endM);
+
+        document.getElementById("scorePageInfo").textContent =
+          `第 ${startM + 1} – ${endM} 小节（共 ${totalMeasures} 小节）`;
+
+        // Grand Staff vertical layout
+        const lineSpacing = 14;
+        const stepPx = lineSpacing / 2; // 7px per diatonic step
+        const trebleTopY = 46;
+        const trebleBottomY = trebleTopY + 4 * lineSpacing; // 102
+        const bassTopY = 166;
+        const bassBottomY = bassTopY + 4 * lineSpacing;     // 222
+
+        const staffLeft = 44;
+        const staffRight = 918;
+        const contentStartX = 116;
+        const measureWidth = (staffRight - contentStartX) / Math.max(1, visibleMeasures.length);
+
+        const yForNote = (clef, diatonic) => {
+          if (clef === "treble") return trebleBottomY - (diatonic - 30) * stepPx; // E4 = 30
+          return bassBottomY - (diatonic - 18) * stepPx;                          // G2 = 18
+        };
+
+        let html = "";
+
+        // Left Brace connecting Treble & Bass
+        html += `<line x1="${staffLeft}" y1="${trebleTopY}" x2="${staffLeft}" y2="${bassBottomY}" stroke="#2C2C2A" stroke-width="2.6" />`;
+        html += `<path d="M ${staffLeft - 4} ${trebleTopY} C ${staffLeft - 18} ${trebleTopY + 35}, ${staffLeft - 10} 124, ${staffLeft - 20} 134 C ${staffLeft - 10} 144, ${staffLeft - 18} ${bassBottomY - 35}, ${staffLeft - 4} ${bassBottomY}" fill="none" stroke="#2C2C2A" stroke-width="2.4" stroke-linecap="round" />`;
+
+        // 5 Treble lines + 5 Bass lines
+        for (let i = 0; i < 5; i++) {
+          const ty = trebleTopY + i * lineSpacing;
+          const by = bassTopY + i * lineSpacing;
+          html += `<line x1="${staffLeft}" y1="${ty}" x2="${staffRight}" y2="${ty}" stroke="#57534A" stroke-width="1.3" />`;
+          html += `<line x1="${staffLeft}" y1="${by}" x2="${staffRight}" y2="${by}" stroke="#57534A" stroke-width="1.3" />`;
+        }
+
+        // Vector Treble Clef
+        html += `
+          <g transform="translate(56, 28) scale(0.73)" fill="none" stroke="#2C2C2A" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 18 112 C 18 122 8 126 3 120 C -1 115 3 108 9 110 C 14 112 14 118 10 119" stroke-width="2.8"/>
+            <path d="M 18 112 L 15 16 C 15 4 27 2 29 14 C 31 28 6 48 4 68 C 2 88 18 98 31 92 C 42 87 43 71 33 65 C 23 59 11 67 13 79 C 15 86 21 89 26 87" stroke-width="3.5"/>
+          </g>
+        `;
+
+        // Vector Bass Clef
+        html += `
+          <g transform="translate(54, 166) scale(0.78)">
+            <circle cx="11" cy="18" r="5.5" fill="#2C2C2A" />
+            <path d="M 11 18 C 12 2 38 0 38 22 C 38 42 22 56 6 66" fill="none" stroke="#2C2C2A" stroke-width="4.4" stroke-linecap="round" />
+            <circle cx="49" cy="10" r="3.4" fill="#2C2C2A" />
+            <circle cx="49" cy="27" r="3.4" fill="#2C2C2A" />
+          </g>
+        `;
+
+        // Time signature on Page 1
+        if (startM === 0) {
+          html += `<text x="98" y="${trebleTopY + 23}" text-anchor="middle" font-size="20" font-weight="800" fill="#2C2C2A">${parsed.beats}</text>`;
+          html += `<text x="98" y="${trebleTopY + 50}" text-anchor="middle" font-size="20" font-weight="800" fill="#2C2C2A">${parsed.beatType}</text>`;
+          html += `<text x="98" y="${bassTopY + 23}" text-anchor="middle" font-size="20" font-weight="800" fill="#2C2C2A">${parsed.beats}</text>`;
+          html += `<text x="98" y="${bassTopY + 50}" text-anchor="middle" font-size="20" font-weight="800" fill="#2C2C2A">${parsed.beatType}</text>`;
+        }
+
+        const activeStep = scoreState.steps[scoreState.stepIndex] || null;
+
+        // Draw each visible measure
+        visibleMeasures.forEach((m, localIdx) => {
+          const mLeft = contentStartX + localIdx * measureWidth;
+          const mRight = mLeft + measureWidth;
+          const inLoop = !scoreState.loopEnabled ||
+            (m.index >= scoreState.loopStart - 1 && m.index <= scoreState.loopEnd - 1);
+
+          // Highlight bar for looped measures
+          if (scoreState.loopEnabled && inLoop) {
+            html += `<rect x="${mLeft}" y="${trebleTopY - 26}" width="${measureWidth}" height="5" rx="2.5" fill="#F59E0B" />`;
+          }
+
+          // Measure number above treble
+          const mNumColor = (scoreState.loopEnabled && inLoop) ? "#B45309" : "#8A857A";
+          html += `<text x="${mLeft + 8}" y="${trebleTopY - 12}" font-size="11" font-weight="700" fill="${mNumColor}">${m.number}${(scoreState.loopEnabled && m.index === scoreState.loopStart - 1) ? " 🔁循环起" : ""}${(scoreState.loopEnabled && m.index === scoreState.loopEnd - 1) ? " 🔁止" : ""}</text>`;
+
+          // Measure end barline
+          const isLastMeasure = m.index === totalMeasures - 1;
+          if (isLastMeasure) {
+            html += `<line x1="${mRight - 6}" y1="${trebleTopY}" x2="${mRight - 6}" y2="${bassBottomY}" stroke="#2C2C2A" stroke-width="1.4" />`;
+            html += `<line x1="${mRight}" y1="${trebleTopY}" x2="${mRight}" y2="${bassBottomY}" stroke="#2C2C2A" stroke-width="3.6" />`;
+          } else {
+            html += `<line x1="${mRight}" y1="${trebleTopY}" x2="${mRight}" y2="${bassBottomY}" stroke="#57534A" stroke-width="1.3" />`;
+          }
+
+          // Active cursor vertical band if activeStep is in this measure
+          if (activeStep && activeStep.measureIdx === m.index) {
+            const frac = activeStep.tick / Math.max(1, m.totalTicks);
+            const cx = mLeft + 26 + frac * (measureWidth - 46);
+            const bandFill = scoreState.wrongFlash ? "rgba(220, 38, 38, 0.12)" : "rgba(59, 110, 92, 0.12)";
+            const bandStroke = scoreState.wrongFlash ? "#DC2626" : "#3B6E5C";
+            html += `<rect x="${cx - 18}" y="${trebleTopY - 10}" width="36" height="${bassBottomY - trebleTopY + 20}" rx="9" fill="${bandFill}" stroke="${bandStroke}" stroke-dasharray="4 3" stroke-width="1.4" />`;
+          }
+
+          // Render every note in this measure
+          m.notes.forEach(n => {
+            const frac = n.tick / Math.max(1, m.totalTicks);
+            const nx = mLeft + 26 + frac * (measureWidth - 46);
+            const ny = yForNote(n.clef, n.diatonic);
+
+            // Dim muted hand or measures outside active loop
+            const mutedByHand =
+              !inLoop ||
+              (scoreState.handMode === "right" && n.staff !== 1) ||
+              (scoreState.handMode === "left" && n.staff !== 2);
+
+            // Determine note visual state
+            let color = mutedByHand ? "#D6D1C7" : "#2C2C2A";
+            if (!mutedByHand && activeStep) {
+              const isPast =
+                m.index < activeStep.measureIdx ||
+                (m.index === activeStep.measureIdx && n.tick < activeStep.tick);
+              const isCurrent = m.index === activeStep.measureIdx && n.tick === activeStep.tick;
+              if (isPast) {
+                color = "#16A34A";
+              } else if (isCurrent) {
+                if (activeStep.hitMidis.has(n.midi)) color = "#16A34A";
+                else color = scoreState.wrongFlash ? "#DC2626" : "#3B6E5C";
+              }
+            } else if (!mutedByHand && scoreState.stepIndex >= scoreState.steps.length) {
+              color = "#16A34A";
+            }
+
+            // Ledger lines
+            const bottomD = n.clef === "treble" ? 30 : 18;
+            const topD = bottomD + 8;
+            const midD = bottomD + 4;
+
+            if (n.diatonic < bottomD) {
+              for (let d = bottomD - 2; d >= n.diatonic; d -= 2) {
+                const ly = yForNote(n.clef, d);
+                html += `<line x1="${nx - 14}" y1="${ly}" x2="${nx + 14}" y2="${ly}" stroke="${mutedByHand ? '#D6D1C7' : '#57534A'}" stroke-width="1.4" />`;
+              }
+            } else if (n.diatonic > topD) {
+              for (let d = topD + 2; d <= n.diatonic; d += 2) {
+                const ly = yForNote(n.clef, d);
+                html += `<line x1="${nx - 14}" y1="${ly}" x2="${nx + 14}" y2="${ly}" stroke="${mutedByHand ? '#D6D1C7' : '#57534A'}" stroke-width="1.4" />`;
+              }
+            }
+
+            // Accidental
+            if (n.accidental !== 0) {
+              const sym = n.accidental === 1 ? "♯" : "♭";
+              html += `<text x="${nx - 19}" y="${ny + 5}" font-size="16" font-weight="700" fill="${color}">${sym}</text>`;
+            }
+
+            // Hollow vs Filled notehead
+            const isHollow = n.type === "half" || n.type === "whole";
+            if (isHollow) {
+              html += `<ellipse cx="${nx}" cy="${ny}" rx="8.5" ry="6" transform="rotate(-16 ${nx} ${ny})" fill="#FFFEFA" stroke="${color}" stroke-width="2.2" />`;
+            } else {
+              html += `<ellipse cx="${nx}" cy="${ny}" rx="8.5" ry="6" transform="rotate(-16 ${nx} ${ny})" fill="${color}" />`;
+            }
+
+            // Stem (skip for whole notes)
+            if (n.type !== "whole") {
+              const stemDown = n.diatonic >= midD;
+              const stemLen = 36;
+              if (stemDown) {
+                html += `<line x1="${nx - 7.5}" y1="${ny + 1}" x2="${nx - 7.5}" y2="${ny + stemLen}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />`;
+                if (n.type === "eighth") {
+                  html += `<path d="M ${nx - 7.5} ${ny + stemLen} Q ${nx + 3} ${ny + stemLen - 8}, ${nx + 2} ${ny + stemLen - 18}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" />`;
+                }
+              } else {
+                html += `<line x1="${nx + 7.5}" y1="${ny - 1}" x2="${nx + 7.5}" y2="${ny - stemLen}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />`;
+                if (n.type === "eighth") {
+                  html += `<path d="M ${nx + 7.5} ${ny - stemLen} Q ${nx + 17} ${ny - stemLen + 8}, ${nx + 16} ${ny - stemLen + 18}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" />`;
+                }
+              }
+            }
+
+            // Optional note label
+            if (scoreState.showLabels && !mutedByHand) {
+              const lblY = n.clef === "treble" ? trebleTopY - 6 : bassBottomY + 18;
+              html += `<text x="${nx}" y="${lblY}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${n.name}</text>`;
+            }
+          });
+        });
+
+        svg.innerHTML = html;
+      }
+
+      function renderScoreProgress() {
+        const total = scoreState.steps.length;
+        const cur = Math.min(scoreState.stepIndex + 1, total);
+        const pct = total > 0 ? Math.round((scoreState.stepIndex / total) * 100) : 0;
+        document.getElementById("scoreProgressFill").style.width = `${pct}%`;
+        document.getElementById("scoreProgressLabel").textContent =
+          scoreState.stepIndex >= total ? `已完成 ${total}/${total}` : `第 ${cur} / ${total} 拍`;
+      }
+
+      function handleScoreNoteInput(playedMidi) {
+        if (scoreState.isPlayingDemo) stopDemoPlayback();
+        if (!scoreState.steps.length || scoreState.stepIndex >= scoreState.steps.length) return;
+
+        const step = scoreState.steps[scoreState.stepIndex];
+        const neededMidis = Array.from(new Set(step.notes.map(n => n.midi)));
+        const fbBar = document.getElementById("scoreFeedbackBar");
+        const fbText = document.getElementById("scoreFeedbackText");
+
+        if (neededMidis.includes(playedMidi)) {
+          // Hit one of the required notes in this beat!
+          flashKey(playedMidi, "correct-flash", 380);
+          step.hitMidis.add(playedMidi);
+          scoreState.wrongFlash = false;
+
+          const remaining = neededMidis.filter(m => !step.hitMidis.has(m));
+          if (remaining.length === 0) {
+            // Beat completed!
+            persist.totalAttempts += 1;
+            persist.todayAttempts += 1;
+            if (!scoreState.hadErrorOnStep) {
+              scoreState.firstTrySteps += 1;
+              persist.totalFirstTryCorrect += 1;
+              persist.todayCorrect += 1;
+            }
+            saveState();
+
+            const playedSummary = step.notes.map(n => n.displayName).join(" + ");
+            fbBar.className = "feedback-bar ok";
+            fbText.textContent = `✅ 第 ${step.measureNum} 小节弹对了：${playedSummary}`;
+
+            scoreState.stepIndex += 1;
+            scoreState.hadErrorOnStep = false;
+
+            if (scoreState.stepIndex >= scoreState.steps.length) {
+              if (scoreState.loopEnabled) {
+                scoreState.loopCount += 1;
+                const passAcc = scoreState.steps.length > 0
+                  ? Math.round((scoreState.firstTrySteps / scoreState.steps.length) * 100)
+                  : 100;
+                playSuccessChime();
+                scoreState.steps.forEach(st => st.hitMidis.clear());
+                scoreState.stepIndex = 0;
+                scoreState.firstTrySteps = 0;
+                scoreState.hadErrorOnStep = false;
+                scoreState.wrongFlash = false;
+                scoreState.pageIndex = Math.floor((scoreState.loopStart - 1) / scoreState.measuresPerPage);
+                syncLoopSelectors();
+                fbBar.className = "feedback-bar ok";
+                fbText.textContent = `🔁 第 ${scoreState.loopCount} 遍循环完成（本遍一次弹对率 ${passAcc}%）！已自动回到第 ${scoreState.loopStart} 小节，继续加油！`;
+                renderAll();
+              } else {
+                renderAll();
+                setTimeout(() => onScoreComplete(), 380);
+              }
+            } else {
+              // Auto-turn page when advancing into next 4-measure group
+              const nextStep = scoreState.steps[scoreState.stepIndex];
+              scoreState.pageIndex = Math.floor(nextStep.measureIdx / scoreState.measuresPerPage);
+              renderAll();
+            }
+          } else {
+            // Still waiting for the other hand / chord note
+            const remNames = remaining.map(m => midiToLabel(m)).join("、");
+            fbBar.className = "feedback-bar ok";
+            fbText.textContent = `👍 已弹对 ${midiToLabel(playedMidi)}，还差另一个音：${remNames}`;
+            renderAll();
+          }
+        } else {
+          // Wrong note!
+          flashKey(playedMidi, "wrong-flash", 480);
+          scoreState.wrongFlash = true;
+          scoreState.hadErrorOnStep = true;
+          scoreState.measureErrors[step.measureNum] = (scoreState.measureErrors[step.measureNum] || 0) + 1;
+
+          // Record first unhit note to mistake book
+          const unhitNote = step.notes.find(n => !step.hitMidis.has(n.midi)) || step.notes[0];
+          if (unhitNote) {
+            if (!persist.mistakes[unhitNote.id]) {
+              persist.mistakes[unhitNote.id] = {
+                id: unhitNote.id,
+                clef: unhitNote.clef,
+                letter: unhitNote.letter,
+                octave: unhitNote.octave,
+                accidental: unhitNote.accidental,
+                displayName: unhitNote.displayName,
+                count: 0
+              };
+            }
+            persist.mistakes[unhitNote.id].count += 1;
+            saveState();
+          }
+
+          const targetNames = step.notes
+            .filter(n => !step.hitMidis.has(n.midi))
+            .map(n => `${n.staff === 1 ? "右手" : "左手"} ${n.displayName}`)
+            .join(" + ");
+
+          fbBar.className = "feedback-bar err";
+          fbText.textContent = `❌ 第 ${step.measureNum} 小节弹了 ${midiToLabel(playedMidi)}，目标是：${targetNames}（下方黄色琴键已标出）`;
+
+          const stage = document.getElementById("scoreStage");
+          stage.classList.remove("shake-anim");
+          void stage.offsetWidth;
+          stage.classList.add("shake-anim");
+
+          renderAll();
+        }
+      }
+
+      function onScoreComplete() {
+        playSuccessChime();
+        const today = todayStr();
+        if (persist.lastPracticeDate !== today) {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+          persist.streak = persist.lastPracticeDate === yStr ? persist.streak + 1 : 1;
+          persist.lastPracticeDate = today;
+        }
+        saveState();
+        updateTopStats();
+
+        const total = scoreState.steps.length;
+        const acc = total > 0 ? Math.round((scoreState.firstTrySteps / total) * 100) : 100;
+        const stars = acc >= 90 ? "⭐⭐⭐" : acc >= 70 ? "⭐⭐" : "⭐";
+
+        const errMeasures = Object.entries(scoreState.measureErrors)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([m, c]) => `第${m}小节(错${c}次)`);
+
+        document.getElementById("modalStars").textContent = stars;
+        document.getElementById("modalTitle").textContent = `《${scoreState.parsed.title}》跟弹完成！`;
+        document.getElementById("modalDesc").textContent = errMeasures.length
+          ? `表现很棒！建议重点复习：${errMeasures.join("、")}。错音已同步存入错音本。`
+          : "零失误通关！眼睛看谱和手指落键都非常稳！";
+        document.getElementById("mLabel1").textContent = "完成拍数";
+        document.getElementById("mCount").textContent = `${total} 拍`;
+        document.getElementById("mAcc").textContent = `${acc}%`;
+        document.getElementById("mStreak").textContent = `${persist.streak} 天`;
+        document.getElementById("completeModal").classList.add("open");
+      }
+
+      // ========================
+      // 9. V1 Question Generator
+      // ========================
+      function pickRandom(arr, excludeMidi = null) {
+        const filtered = arr.filter(n => n.midi !== excludeMidi);
+        const list = filtered.length ? filtered : arr;
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function getTopMistakes(limit = 6) {
+        return Object.values(persist.mistakes)
+          .filter(m => m.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, limit)
+          .map(m => makeNote(m.letter, m.octave, m.accidental, m.clef));
+      }
+
+      function generateSession(tab) {
+        stopDemoPlayback();
+        app.tab = tab;
+        app.index = 0;
+        app.hadErrorOnCurrent = false;
+        app.sessionFirstTryCorrect = 0;
+        app.hintActive = false;
+        app.wrongNoteFlash = null;
+
+        const treblePool = buildNotePool("treble", app.includeSharps);
+        const bassPool = buildNotePool("bass", app.includeSharps);
+        const mistakeNotes = getTopMistakes(6);
+        const q = [];
+
+        if (tab === "daily") {
+          const total = 20;
+          for (let i = 0; i < total; i++) {
+            const prevMidi = q.length ? q[q.length - 1].midi : null;
+            if (mistakeNotes.length > 0 && i % 4 === 1) {
+              q.push(pickRandom(mistakeNotes, prevMidi));
+            } else if (i % 2 === 0) {
+              q.push(pickRandom(bassPool, prevMidi));
+            } else {
+              q.push(pickRandom(treblePool, prevMidi));
+            }
+          }
+        } else if (tab === "treble") {
+          for (let i = 0; i < 15; i++) {
+            q.push(pickRandom(treblePool, q.length ? q[q.length - 1].midi : null));
+          }
+        } else if (tab === "bass") {
+          for (let i = 0; i < 15; i++) {
+            q.push(pickRandom(bassPool, q.length ? q[q.length - 1].midi : null));
+          }
+        } else if (tab === "sight") {
+          const clef = Math.random() < 0.5 ? "treble" : "bass";
+          const pool = clef === "treble" ? buildNotePool("treble", app.includeSharps) : buildNotePool("bass", app.includeSharps);
+          let curIdx = Math.floor(pool.length / 2);
+          for (let i = 0; i < 8; i++) {
+            q.push(pool[curIdx]);
+            const stepOptions = [-3, -2, -1, 1, 2, 3];
+            let delta = stepOptions[Math.floor(Math.random() * stepOptions.length)];
+            let nextIdx = curIdx + delta;
+            if (nextIdx < 0 || nextIdx >= pool.length) nextIdx = curIdx - delta;
+            curIdx = Math.max(0, Math.min(pool.length - 1, nextIdx));
+          }
+        } else if (tab === "drill") {
+          const drillSource = mistakeNotes.length ? mistakeNotes : bassPool;
+          for (let i = 0; i < 12; i++) {
+            q.push(pickRandom(drillSource, q.length ? q[q.length - 1].midi : null));
+          }
+        }
+
+        app.queue = q;
+        app.sessionTotal = q.length;
+        updateHeaderText();
+        renderAll();
+      }
+
+      function updateHeaderText() {
+        const badge = document.getElementById("missionBadge");
+        const title = document.getElementById("missionTitle");
+        if (app.tab === "daily") {
+          badge.textContent = "每日必练";
+          title.textContent = "今日综合识谱作业（高音 + 低音 + 错音复练）";
+        } else if (app.tab === "treble") {
+          badge.textContent = "右手强化";
+          title.textContent = "高音谱号专项识谱（C4 – A5，含加线）";
+        } else if (app.tab === "bass") {
+          badge.textContent = "左手强化";
+          title.textContent = "低音谱号加强训练（E2 – C4，攻克左手识谱）";
+        } else if (app.tab === "sight") {
+          const clefLabel = app.queue[0] && app.queue[0].clef === "bass" ? "低音谱号" : "高音谱号";
+          badge.textContent = "防背谱视奏";
+          title.textContent = `随机 8 音连弹视奏短句（${clefLabel} · 等待模式）`;
+        } else if (app.tab === "drill") {
+          badge.textContent = "错音消灭";
+          title.textContent = "错音本专项复练（连续弹对自动消除薄弱音）";
+        }
+      }
+
+      // ========================
+      // 10. V1 Single Staff Render
+      // ========================
+      function renderStaff() {
+        const svg = document.getElementById("staffSvg");
+        if (!app.queue.length) return;
+
+        const isPhrase = app.tab === "sight";
+        const currentNote = app.queue[Math.min(app.index, app.queue.length - 1)];
+        const clef = currentNote.clef;
+
+        const lineSpacing = 18;
+        const stepPx = lineSpacing / 2;
+        const topLineY = 58;
+        const bottomLineY = topLineY + 4 * lineSpacing;
+        const staffLeft = 42;
+        const staffRight = 720;
+
+        const bottomDiatonic = clef === "treble" ? 30 : 18;
+        const topDiatonic = bottomDiatonic + 8;
+        const midDiatonic = bottomDiatonic + 4;
+
+        const yForDiatonic = (d) => bottomLineY - (d - bottomDiatonic) * stepPx;
+
+        let html = "";
+
+        html += `<rect x="42" y="10" width="128" height="24" rx="12" fill="${clef === 'treble' ? '#E7F2EE' : '#FEF3C7'}" />`;
+        html += `<text x="106" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="${clef === 'treble' ? '#2E5849' : '#92400E'}">${clef === 'treble' ? '高音谱号 (右手)' : '低音谱号 (左手)'}</text>`;
+
+        for (let i = 0; i < 5; i++) {
+          const y = topLineY + i * lineSpacing;
+          html += `<line x1="${staffLeft}" y1="${y}" x2="${staffRight}" y2="${y}" stroke="#4A4740" stroke-width="1.6" />`;
+        }
+
+        html += `<line x1="${staffLeft}" y1="${topLineY}" x2="${staffLeft}" y2="${bottomLineY}" stroke="#2C2C2A" stroke-width="2.5" />`;
+        html += `<line x1="${staffRight - 6}" y1="${topLineY}" x2="${staffRight - 6}" y2="${bottomLineY}" stroke="#2C2C2A" stroke-width="1.5" />`;
+        html += `<line x1="${staffRight}" y1="${topLineY}" x2="${staffRight}" y2="${bottomLineY}" stroke="#2C2C2A" stroke-width="4" />`;
+
+        if (clef === "treble") {
+          html += `
+            <g transform="translate(64, 34) scale(0.95)" fill="none" stroke="#2C2C2A" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 18 112 C 18 122 8 126 3 120 C -1 115 3 108 9 110 C 14 112 14 118 10 119" stroke-width="2.6"/>
+              <path d="M 18 112 L 15 16 C 15 4 27 2 29 14 C 31 28 6 48 4 68 C 2 88 18 98 31 92 C 42 87 43 71 33 65 C 23 59 11 67 13 79 C 15 86 21 89 26 87" stroke-width="3.2"/>
+            </g>
+          `;
+        } else {
+          html += `
+            <g transform="translate(62, 58)">
+              <circle cx="11" cy="18" r="5.5" fill="#2C2C2A" />
+              <path d="M 11 18 C 12 2 38 0 38 22 C 38 42 22 56 6 66" fill="none" stroke="#2C2C2A" stroke-width="4.2" stroke-linecap="round" />
+              <circle cx="49" cy="10" r="3.4" fill="#2C2C2A" />
+              <circle cx="49" cy="27" r="3.4" fill="#2C2C2A" />
+            </g>
+          `;
+        }
+
+        function drawNote(x, note, state) {
+          const y = yForDiatonic(note.diatonic);
+          let fill = "#2C2C2A";
+          if (state === "done") fill = "#16A34A";
+          else if (state === "error") fill = "#DC2626";
+          else if (state === "active") fill = "#3B6E5C";
+          else if (state === "pending") fill = "#9A9488";
+
+          let out = "";
+
+          if (isPhrase && state === "active") {
+            out += `<rect x="${x - 24}" y="${topLineY - 26}" width="48" height="${(bottomLineY - topLineY) + 52}" rx="12" fill="rgba(59, 110, 92, 0.09)" stroke="#3B6E5C" stroke-dasharray="4 3" stroke-width="1.2" />`;
+          }
+
+          if (note.diatonic < bottomDiatonic) {
+            for (let d = bottomDiatonic - 2; d >= note.diatonic; d -= 2) {
+              const ly = yForDiatonic(d);
+              out += `<line x1="${x - 19}" y1="${ly}" x2="${x + 19}" y2="${ly}" stroke="#4A4740" stroke-width="1.8" />`;
+            }
+          } else if (note.diatonic > topDiatonic) {
+            for (let d = topDiatonic + 2; d <= note.diatonic; d += 2) {
+              const ly = yForDiatonic(d);
+              out += `<line x1="${x - 19}" y1="${ly}" x2="${x + 19}" y2="${ly}" stroke="#4A4740" stroke-width="1.8" />`;
+            }
+          }
+
+          if (note.accidental !== 0) {
+            const sym = note.accidental === 1 ? "♯" : "♭";
+            out += `<text x="${x - 24}" y="${y + 7}" font-size="23" font-weight="700" fill="${fill}">${sym}</text>`;
+          }
+
+          out += `<ellipse cx="${x}" cy="${y}" rx="11.2" ry="8.2" transform="rotate(-18 ${x} ${y})" fill="${fill}" />`;
+
+          const stemDown = note.diatonic >= midDiatonic;
+          const stemLen = 48;
+          if (stemDown) {
+            out += `<line x1="${x - 10}" y1="${y + 2}" x2="${x - 10}" y2="${y + stemLen}" stroke="${fill}" stroke-width="2.2" stroke-linecap="round" />`;
+          } else {
+            out += `<line x1="${x + 10}" y1="${y - 2}" x2="${x + 10}" y2="${y - stemLen}" stroke="${fill}" stroke-width="2.2" stroke-linecap="round" />`;
+          }
+
+          if (app.showLabels || state === "done") {
+            const labelY = y > bottomLineY - 12 ? topLineY - 16 : bottomLineY + 34;
+            out += `<text x="${x}" y="${labelY}" text-anchor="middle" font-size="13" font-weight="700" fill="${fill}">${note.name}</text>`;
+          }
+
+          return out;
+        }
+
+        if (isPhrase) {
+          const startX = 178;
+          const gapX = 68;
+          html += `<line x1="${startX + 3.5 * gapX}" y1="${topLineY}" x2="${startX + 3.5 * gapX}" y2="${bottomLineY}" stroke="#4A4740" stroke-width="1.5" />`;
+          app.queue.forEach((n, idx) => {
+            const x = startX + idx * gapX + (idx >= 4 ? 14 : 0);
+            let st = "pending";
+            if (idx < app.index) st = "done";
+            else if (idx === app.index) st = app.wrongNoteFlash ? "error" : "active";
+            html += drawNote(x, n, st);
+          });
+        } else {
+          const st = app.wrongNoteFlash ? "error" : "active";
+          html += drawNote(385, currentNote, st);
+        }
+
+        svg.innerHTML = html;
+      }
+
+      // ========================
+      // 11. Interactive Keyboard
+      // ========================
+      function buildKeyboard() {
+        const container = document.getElementById("pianoKeys");
+        container.innerHTML = "";
+
+        const startMidi = app.compactRange ? 48 : 36; // C3 or C2
+        const endMidi = app.compactRange ? 72 : 84;   // C5 or C6
+
+        const whites = [];
+        const blacks = [];
+
+        for (let m = startMidi; m <= endMidi; m++) {
+          const pc = m % 12;
+          const isBlack = [1, 3, 6, 8, 10].includes(pc);
+          if (!isBlack) {
+            whites.push(m);
+          } else {
+            blacks.push({ midi: m, afterWhiteIndex: whites.length - 1 });
+          }
+        }
+
+        const whiteWidthPct = 100 / whites.length;
+
+        whites.forEach(m => {
+          const oct = Math.floor(m / 12) - 1;
+          const name = NOTE_NAMES_SHARP[m % 12];
+          const el = document.createElement("div");
+          el.className = "white-key";
+          el.dataset.midi = String(m);
+
+          if (m === 60) {
+            const dot = document.createElement("div");
+            dot.className = "middle-c-dot";
+            el.appendChild(dot);
+          }
+
+          const lbl = document.createElement("span");
+          lbl.className = "key-label";
+          lbl.textContent = name === "C" ? `C${oct}` : (app.compactRange ? name : "");
+          el.appendChild(lbl);
+
+          el.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleUserNoteInput(m, "touch");
+          });
+          container.appendChild(el);
+        });
+
+        blacks.forEach(b => {
+          const el = document.createElement("div");
+          el.className = "black-key";
+          el.dataset.midi = String(b.midi);
+          const wPct = whiteWidthPct * 0.64;
+          const leftPct = (b.afterWhiteIndex + 1) * whiteWidthPct - wPct / 2;
+          el.style.width = `${wPct}%`;
+          el.style.left = `${leftPct}%`;
+          el.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleUserNoteInput(b.midi, "touch");
+          });
+          container.appendChild(el);
+        });
+
+        updateKeyboardHint();
+      }
+
+      function flashKey(midi, cls, duration = 380) {
+        const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+        if (!keyEl) return;
+        keyEl.classList.add(cls);
+        setTimeout(() => keyEl.classList.remove(cls), duration);
+      }
+
+      function updateKeyboardHint() {
+        document.querySelectorAll(".hint-target").forEach(el => el.classList.remove("hint-target"));
+
+        if (app.tab === "score") {
+          if (!scoreState.steps.length || scoreState.stepIndex >= scoreState.steps.length) return;
+          if (!scoreState.keyGuide && !scoreState.wrongFlash) return;
+          const step = scoreState.steps[scoreState.stepIndex];
+          step.notes.forEach(n => {
+            if (!step.hitMidis.has(n.midi)) {
+              const keyEl = document.querySelector(`[data-midi="${n.midi}"]`);
+              if (keyEl) keyEl.classList.add("hint-target");
+            }
+          });
+          return;
+        }
+
+        if (!app.hintActive || !app.queue.length || app.index >= app.queue.length) return;
+        const target = app.queue[app.index];
+        const keyEl = document.querySelector(`[data-midi="${target.midi}"]`);
+        if (keyEl) keyEl.classList.add("hint-target");
+      }
+
+      // ========================
+      // 12. Unified Input Dispatcher
+      // ========================
+      function handleUserNoteInput(playedMidi, source) {
+        if (app.tab === "mistakes") return;
+        if (source === "touch" && app.soundEnabled) {
+          playPianoNote(playedMidi);
+        }
+        if (app.tab === "score") {
+          handleScoreNoteInput(playedMidi);
+          return;
+        }
+
+        if (!app.queue.length || app.index >= app.queue.length) return;
+
+        const target = app.queue[app.index];
+        const fbBar = document.getElementById("feedbackBar");
+        const fbText = document.getElementById("feedbackText");
+
+        if (playedMidi === target.midi) {
+          flashKey(playedMidi, "correct-flash", 420);
+          app.wrongNoteFlash = null;
+          app.hintActive = false;
+
+          persist.totalAttempts += 1;
+          persist.todayAttempts += 1;
+          if (!app.hadErrorOnCurrent) {
+            app.sessionFirstTryCorrect += 1;
+            persist.totalFirstTryCorrect += 1;
+            persist.todayCorrect += 1;
+            if (persist.mistakes[target.id] && persist.mistakes[target.id].count > 0) {
+              persist.mistakes[target.id].count = Math.max(0, persist.mistakes[target.id].count - 1);
+            }
+          }
+          saveState();
+
+          fbBar.className = "feedback-bar ok";
+          fbText.textContent = `✅ 弹对了！正是 ${target.displayName}`;
+
+          app.index += 1;
+          app.hadErrorOnCurrent = false;
+
+          if (app.index >= app.queue.length) {
+            renderAll();
+            setTimeout(() => onSessionComplete(), 380);
+          } else {
+            renderAll();
+          }
+        } else {
+          flashKey(playedMidi, "wrong-flash", 500);
+          app.hadErrorOnCurrent = true;
+          app.hintActive = true;
+          app.wrongNoteFlash = playedMidi;
+
+          if (!persist.mistakes[target.id]) {
+            persist.mistakes[target.id] = {
+              id: target.id,
+              clef: target.clef,
+              letter: target.letter,
+              octave: target.octave,
+              accidental: target.accidental,
+              displayName: target.displayName,
+              count: 0
+            };
+          }
+          persist.mistakes[target.id].count += 1;
+          saveState();
+
+          const diff = target.midi - playedMidi;
+          const dirText = diff > 0 ? "往右边（高音方向）找找" : "往左边（低音方向）找找";
+
+          fbBar.className = "feedback-bar err";
+          fbText.textContent = `❌ 你弹了 ${midiToLabel(playedMidi)}，不对哦！请${dirText}（已在下方琴键用黄色标出正确位置）`;
+
+          const stage = document.getElementById("staffStage");
+          stage.classList.remove("shake-anim");
+          void stage.offsetWidth;
+          stage.classList.add("shake-anim");
+
+          renderAll();
+        }
+      }
+
+      function onSessionComplete() {
+        playSuccessChime();
+        const today = todayStr();
+
+        if (persist.lastPracticeDate !== today) {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+          persist.streak = persist.lastPracticeDate === yStr ? persist.streak + 1 : 1;
+          persist.lastPracticeDate = today;
+        }
+        if (app.tab === "daily") {
+          persist.dailyCompletedDate = today;
+        }
+        saveState();
+        updateTopStats();
+
+        const acc = app.sessionTotal > 0
+          ? Math.round((app.sessionFirstTryCorrect / app.sessionTotal) * 100)
+          : 100;
+
+        const stars = acc >= 90 ? "⭐⭐⭐" : acc >= 70 ? "⭐⭐" : "⭐";
+        document.getElementById("modalStars").textContent = stars;
+        document.getElementById("modalTitle").textContent =
+          app.tab === "daily" ? "太棒了！今日识谱作业完成！" : "这一组练习完成啦！";
+        document.getElementById("modalDesc").textContent =
+          acc >= 90
+            ? "识谱又快又准，眼睛和手指配合得非常棒！"
+            : "做得很认真！刚才弹错的音已经记入错音本，明天会自动帮你巩固。";
+        document.getElementById("mLabel1").textContent = "完成题数";
+        document.getElementById("mCount").textContent = `${app.sessionTotal} 题`;
+        document.getElementById("mAcc").textContent = `${acc}%`;
+        document.getElementById("mStreak").textContent = `${persist.streak} 天`;
+        document.getElementById("completeModal").classList.add("open");
+      }
+
+      // ========================
+      // 13. Web MIDI Integration
+      // ========================
+      function showBanner(text, isSuccess, btnText, btnHandler) {
+        const b = document.getElementById("connBanner");
+        const t = document.getElementById("connBannerText");
+        const btn = document.getElementById("btnBannerAction");
+        t.textContent = text;
+        b.className = `conn-banner visible${isSuccess ? " success" : ""}`;
+        if (btnText) {
+          btn.textContent = btnText;
+          btn.style.display = "inline-block";
+          btn.onclick = btnHandler;
+        } else {
+          btn.style.display = "none";
+        }
+      }
+
+      function hideBanner() {
+        document.getElementById("connBanner").className = "conn-banner";
+      }
+
+      async function enableMidiMode() {
+        stopMicMode();
+        setInputPill("midi");
+
+        if (!navigator.requestMIDIAccess) {
+          document.getElementById("dotMidi").className = "status-dot";
+          showBanner(
+            "当前浏览器（如 iPad Safari）暂不支持网页直接读取 MIDI 线。你可以点右侧一键切换「麦克风听电钢」（iPad Safari 原生支持），或在电脑 Chrome / iPad Web MIDI Browser 中打开本页使用 MIDI 直连。",
+            false,
+            "改用麦克风听电钢",
+            () => enableMicMode()
+          );
+          return;
+        }
+
+        try {
+          const access = await navigator.requestMIDIAccess();
+          app.midiAccess = access;
+          bindMidiInputs(access);
+          access.onstatechange = () => bindMidiInputs(access);
+        } catch (err) {
+          document.getElementById("dotMidi").className = "status-dot";
+          showBanner(
+            "无法访问 MIDI 设备（可能被浏览器权限拦截）。建议切换「麦克风听电钢」直接练习。",
+            false,
+            "切换麦克风听电钢",
+            () => enableMicMode()
+          );
+        }
+      }
+
+      function bindMidiInputs(access) {
+        const inputs = Array.from(access.inputs.values());
+        if (inputs.length === 0) {
+          document.getElementById("dotMidi").className = "status-dot";
+          showBanner(
+            "尚未检测到电钢琴 MIDI 连接。请确认 USB 线或蓝牙 MIDI 已连好，或先使用「麦克风听电钢」练习。",
+            false,
+            "改用麦克风听电钢",
+            () => enableMicMode()
+          );
+          return;
+        }
+
+        inputs.forEach(input => {
+          input.onmidimessage = (msg) => {
+            const [status, data1, data2] = msg.data;
+            const cmd = status & 0xf0;
+            if (cmd === 0x90 && data2 > 0) {
+              handleUserNoteInput(data1, "midi");
+            }
+          };
+        });
+
+        app.midiDeviceName = inputs[0].name || "MIDI 电钢琴";
+        document.getElementById("dotMidi").className = "status-dot connected";
+        showBanner(`✅ 已连接电钢琴：${app.midiDeviceName}（直接弹琴即可实时判对错）`, true, "", null);
+      }
+
+      // ========================
+      // 14. Mic Pitch Detection
+      // ========================
+      function detectPitchAutocorr(buf, sampleRate) {
+        let rms = 0;
+        for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / buf.length);
+        if (rms < 0.018) return { freq: -1, rms };
+
+        const minPeriod = Math.floor(sampleRate / 1200);
+        const maxPeriod = Math.floor(sampleRate / 70);
+        let bestOffset = -1;
+        let bestCorr = 0;
+
+        for (let offset = minPeriod; offset <= maxPeriod && offset < buf.length / 2; offset++) {
+          let sum = 0;
+          let norm1 = 0;
+          let norm2 = 0;
+          for (let i = 0; i < buf.length / 2; i++) {
+            const a = buf[i];
+            const b = buf[i + offset];
+            sum += a * b;
+            norm1 += a * a;
+            norm2 += b * b;
+          }
+          const denom = Math.sqrt(norm1 * norm2);
+          const corr = denom > 0 ? sum / denom : 0;
+          if (corr > 0.88 && corr > bestCorr) {
+            bestCorr = corr;
+            bestOffset = offset;
+          }
+        }
+
+        if (bestOffset === -1) return { freq: -1, rms };
+        return { freq: sampleRate / bestOffset, rms };
+      }
+
+      async function enableMicMode() {
+        setInputPill("mic");
+        hideBanner();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showBanner("当前环境不支持麦克风录音，请使用屏幕琴键或在 iPad Safari 中打开。", false, "切换屏幕琴键", () => enableTouchMode());
+          return;
+        }
+
+        try {
+          const ctx = ensureAudioCtx();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+          app.micStream = stream;
+          app.micRunning = true;
+
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 4096;
+          source.connect(analyser);
+
+          document.getElementById("dotMic").className = "status-dot listening";
+          document.getElementById("micMeterRow").classList.add("visible");
+
+          const buf = new Float32Array(analyser.fftSize);
+          const loop = () => {
+            if (!app.micRunning) return;
+            analyser.getFloatTimeDomainData(buf);
+            const { freq, rms } = detectPitchAutocorr(buf, ctx.sampleRate);
+
+            const pct = Math.min(100, Math.round(rms * 420));
+            document.getElementById("micBarFill").style.width = `${pct}%`;
+
+            if (freq > 70 && freq < 1200) {
+              const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+              document.getElementById("micDetectedNote").textContent = midiToLabel(midi);
+
+              if (midi === app.lastMicMidi) {
+                app.lastMicStableCount += 1;
+              } else {
+                app.lastMicMidi = midi;
+                app.lastMicStableCount = 1;
+              }
+
+              const now = performance.now();
+              const cooldownOk =
+                (midi !== app.lastMicTriggeredMidi && now - app.lastMicTriggerTime > 260) ||
+                (now - app.lastMicTriggerTime > 950);
+
+              if (app.lastMicStableCount === 4 && cooldownOk) {
+                app.lastMicTriggerTime = now;
+                app.lastMicTriggeredMidi = midi;
+                handleUserNoteInput(midi, "mic");
+              }
+            } else if (rms < 0.012) {
+              app.lastMicMidi = null;
+              app.lastMicStableCount = 0;
+              app.lastMicTriggeredMidi = null;
+            }
+
+            app.micRaf = requestAnimationFrame(loop);
+          };
+          loop();
+        } catch (err) {
+          document.getElementById("dotMic").className = "status-dot";
+          showBanner(
+            "未能开启麦克风权限，请在浏览器提示中点击「允许」，或先使用屏幕虚拟琴键练习。",
+            false,
+            "切换屏幕琴键",
+            () => enableTouchMode()
+          );
+        }
+      }
+
+      function stopMicMode() {
+        app.micRunning = false;
+        if (app.micRaf) cancelAnimationFrame(app.micRaf);
+        if (app.micStream) {
+          app.micStream.getTracks().forEach(t => t.stop());
+          app.micStream = null;
+        }
+        document.getElementById("dotMic").className = "status-dot";
+        document.getElementById("micMeterRow").classList.remove("visible");
+      }
+
+      function enableTouchMode() {
+        stopMicMode();
+        setInputPill("touch");
+        hideBanner();
+        document.getElementById("dotTouch").className = "status-dot connected";
+      }
+
+      function setInputPill(mode) {
+        app.inputMode = mode;
+        document.getElementById("btnModeTouch").classList.toggle("active", mode === "touch");
+        document.getElementById("btnModeMic").classList.toggle("active", mode === "mic");
+        document.getElementById("btnModeMidi").classList.toggle("active", mode === "midi");
+      }
+
+      // ========================
+      // 15. Rendering & UI Sync
+      // ========================
+      function updateTopStats() {
+        document.getElementById("statStreak").textContent = String(persist.streak);
+        const todayAcc = persist.todayAttempts > 0
+          ? `${Math.round((persist.todayCorrect / persist.todayAttempts) * 100)}%`
+          : "--";
+        document.getElementById("statAcc").textContent = todayAcc;
+      }
+
+      function renderProgress() {
+        const current = Math.min(app.index + 1, app.sessionTotal);
+        const pct = app.sessionTotal > 0 ? Math.round((app.index / app.sessionTotal) * 100) : 0;
+        document.getElementById("progressFill").style.width = `${pct}%`;
+        document.getElementById("progressLabel").textContent =
+          app.index >= app.sessionTotal
+            ? `已完成 ${app.sessionTotal}/${app.sessionTotal}`
+            : `第 ${current} / ${app.sessionTotal} 题`;
+      }
+
+      function renderMistakesReport() {
+        document.getElementById("repStreak").textContent = `${persist.streak} 天`;
+        document.getElementById("repTotal").textContent = `${persist.totalAttempts} 题`;
+        const totalAcc = persist.totalAttempts > 0
+          ? `${Math.round((persist.totalFirstTryCorrect / persist.totalAttempts) * 100)}%`
+          : "--";
+        document.getElementById("repAcc").textContent = totalAcc;
+        document.getElementById("repDailyDone").textContent =
+          persist.dailyCompletedDate === todayStr() ? "✅ 已完成" : "待完成";
+
+        const listEl = document.getElementById("mistakeList");
+        const items = Object.values(persist.mistakes)
+          .filter(m => m.count > 0)
+          .sort((a, b) => b.count - a.count);
+
+        if (!items.length) {
+          listEl.innerHTML = `<div style="grid-column:1/-1;color:#6E6A61;font-size:14px;padding:12px 0;">目前还没有错音记录！开始做几道识谱题或跟弹曲谱，系统会自动追踪孩子最容易看错的音符。</div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(m => `
+          <div class="mistake-item">
+            <div>
+              <div class="mistake-note">${m.displayName}</div>
+              <div class="mistake-sub">${m.clef === "treble" ? "高音谱号 (右手)" : "低音谱号 (左手)"}</div>
+            </div>
+            <span class="mistake-count">错 ${m.count} 次</span>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        updateTopStats();
+        const isScoreTab = app.tab === "score";
+        const isMistakeTab = app.tab === "mistakes";
+        const isPracticeTab = !isScoreTab && !isMistakeTab;
+
+        document.getElementById("scoreView").classList.toggle("hidden", !isScoreTab);
+        document.getElementById("practiceView").classList.toggle("hidden", !isPracticeTab);
+        document.getElementById("mistakesView").classList.toggle("hidden", !isMistakeTab);
+        document.getElementById("keyboardCard").classList.toggle("hidden", isMistakeTab);
+
+        if (isScoreTab) {
+          renderScoreProgress();
+          renderScoreGrandStaff();
+          updateKeyboardHint();
+        } else if (isMistakeTab) {
+          renderMistakesReport();
+        } else {
+          renderProgress();
+          renderStaff();
+          updateKeyboardHint();
+        }
+      }
+
+      function resetFeedbackNeutral() {
+        const fbBar = document.getElementById("feedbackBar");
+        const fbText = document.getElementById("feedbackText");
+        fbBar.className = "feedback-bar";
+        fbText.textContent = "👀 请看五线谱上的音符，在电钢琴或下方琴键上弹出来";
+      }
+
+      // ========================
+      // 16. Event Listeners
+      // ========================
+      document.getElementById("btnModeTouch").addEventListener("click", enableTouchMode);
+      document.getElementById("btnModeMic").addEventListener("click", enableMicMode);
+      document.getElementById("btnModeMidi").addEventListener("click", enableMidiMode);
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopDemoPlayback();
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const t = btn.dataset.tab;
+          if (t === "score") {
+            app.tab = "score";
+            renderAll();
+          } else if (t === "mistakes") {
+            app.tab = "mistakes";
+            renderAll();
+          } else {
+            resetFeedbackNeutral();
+            generateSession(t);
+          }
+        });
+      });
+
+      // MusicXML file import
+      document.getElementById("musicXmlInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const xmlText = String(reader.result || "");
+            const fallbackName = file.name.replace(/\.(musicxml|xml)$/i, "");
+            const parsed = parseMusicXML(xmlText, fallbackName);
+            const newId = `custom_${Date.now()}`;
+            customScores.push({
+              id: newId,
+              title: parsed.title,
+              builtin: false,
+              xml: xmlText
+            });
+            saveCustomScores(customScores);
+            loadScoreById(newId);
+            showBanner(`✅ 已成功导入并保存到曲库：《${parsed.title}》（共 ${parsed.measures.length} 小节）`, true, "", null);
+          } catch (err) {
+            showBanner(err.message || "导入失败，请确认文件是标准 MusicXML (.xml / .musicxml)。", false, "", null);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Hand filter buttons
+      document.querySelectorAll(".hand-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopDemoPlayback();
+          document.querySelectorAll(".hand-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          scoreState.handMode = btn.dataset.hand;
+          buildScoreSteps();
+          renderAll();
+        });
+      });
+
+      // Score pagination
+      document.getElementById("btnPrevPage").addEventListener("click", () => {
+        if (!scoreState.parsed) return;
+        scoreState.pageIndex = Math.max(0, scoreState.pageIndex - 1);
+        renderScoreGrandStaff();
+      });
+
+      document.getElementById("btnNextPage").addEventListener("click", () => {
+        if (!scoreState.parsed) return;
+        const maxPage = Math.max(0, Math.ceil(scoreState.parsed.measures.length / scoreState.measuresPerPage) - 1);
+        scoreState.pageIndex = Math.min(maxPage, scoreState.pageIndex + 1);
+        renderScoreGrandStaff();
+      });
+
+      document.getElementById("toggleScoreLabels").addEventListener("click", (e) => {
+        scoreState.showLabels = !scoreState.showLabels;
+        e.currentTarget.classList.toggle("on", scoreState.showLabels);
+        e.currentTarget.textContent = `音名提示：${scoreState.showLabels ? "开" : "关"}`;
+        renderScoreGrandStaff();
+      });
+
+      document.getElementById("toggleScoreKeyGuide").addEventListener("click", (e) => {
+        scoreState.keyGuide = !scoreState.keyGuide;
+        e.currentTarget.classList.toggle("on", scoreState.keyGuide);
+        e.currentTarget.textContent = `琴键引导：${scoreState.keyGuide ? "开" : "关"}`;
+        updateKeyboardHint();
+      });
+
+      document.getElementById("btnPlayDemo").addEventListener("click", toggleDemoPlayback);
+
+      document.getElementById("btnScoreHint").addEventListener("click", () => {
+        if (!scoreState.steps.length || scoreState.stepIndex >= scoreState.steps.length) return;
+        const step = scoreState.steps[scoreState.stepIndex];
+        scoreState.keyGuide = true;
+        document.getElementById("toggleScoreKeyGuide").classList.add("on");
+        document.getElementById("toggleScoreKeyGuide").textContent = "琴键引导：开";
+        const names = step.notes.map(n => `${n.staff === 1 ? "右手" : "左手"} ${n.displayName}`).join(" + ");
+        document.getElementById("scoreFeedbackBar").className = "feedback-bar";
+        document.getElementById("scoreFeedbackText").textContent = `💡 当前目标：${names}（已在下方琴键高亮）`;
+        step.notes.forEach(n => playPianoNote(n.midi, 0.9, 0.25));
+        updateKeyboardHint();
+      });
+
+      document.getElementById("btnRestartScore").addEventListener("click", () => {
+        stopDemoPlayback();
+        scoreState.loopCount = 0;
+        buildScoreSteps();
+        renderAll();
+      });
+
+      document.getElementById("btnToggleLoop").addEventListener("click", () => {
+        stopDemoPlayback();
+        scoreState.loopEnabled = !scoreState.loopEnabled;
+        scoreState.loopCount = 0;
+        buildScoreSteps(true);
+        renderAll();
+      });
+
+      document.getElementById("loopStartSel").addEventListener("change", (e) => {
+        stopDemoPlayback();
+        const val = parseInt(e.target.value, 10) || 1;
+        scoreState.loopStart = val;
+        if (scoreState.loopEnd < val) scoreState.loopEnd = val;
+        scoreState.loopEnabled = true;
+        scoreState.loopCount = 0;
+        buildScoreSteps(true);
+        renderAll();
+      });
+
+      document.getElementById("loopEndSel").addEventListener("change", (e) => {
+        stopDemoPlayback();
+        const val = parseInt(e.target.value, 10) || 1;
+        scoreState.loopEnd = val;
+        if (scoreState.loopStart > val) scoreState.loopStart = val;
+        scoreState.loopEnabled = true;
+        scoreState.loopCount = 0;
+        buildScoreSteps(true);
+        renderAll();
+      });
+
+      document.getElementById("btnLoopWeakest").addEventListener("click", () => {
+        if (!scoreState.parsed) return;
+        stopDemoPlayback();
+        const total = scoreState.parsed.measures.length;
+        const errList = Object.entries(scoreState.measureErrors)
+          .filter(([, cnt]) => cnt > 0)
+          .sort((a, b) => b[1] - a[1]);
+
+        if (errList.length > 0) {
+          const worstMeasureNum = parseInt(errList[0][0], 10);
+          const idx = scoreState.parsed.measures.findIndex(m => m.number === worstMeasureNum);
+          const mPos = idx >= 0 ? idx + 1 : 1;
+          scoreState.loopStart = mPos;
+          scoreState.loopEnd = Math.min(total, mPos + 1);
+          scoreState.loopEnabled = true;
+          scoreState.loopCount = 0;
+          buildScoreSteps(true);
+          renderAll();
+          document.getElementById("scoreFeedbackBar").className = "feedback-bar";
+          document.getElementById("scoreFeedbackText").textContent =
+            `🎯 已自动锁定错音最多的第 ${worstMeasureNum} 小节（循环第 ${scoreState.loopStart}–${scoreState.loopEnd} 小节），反复练熟！`;
+        } else {
+          // If no errors yet, loop current visible page's first 2 measures
+          const startPos = scoreState.pageIndex * scoreState.measuresPerPage + 1;
+          scoreState.loopStart = startPos;
+          scoreState.loopEnd = Math.min(total, startPos + 1);
+          scoreState.loopEnabled = true;
+          scoreState.loopCount = 0;
+          buildScoreSteps(true);
+          renderAll();
+          document.getElementById("scoreFeedbackBar").className = "feedback-bar";
+          document.getElementById("scoreFeedbackText").textContent =
+            `🔁 目前还没有错音记录，已为你开启第 ${scoreState.loopStart}–${scoreState.loopEnd} 小节循环练习！`;
+        }
+      });
+
+      // V1 practice listeners (preserved)
+      document.getElementById("toggleSharps").addEventListener("click", (e) => {
+        app.includeSharps = !app.includeSharps;
+        e.currentTarget.classList.toggle("on", app.includeSharps);
+        e.currentTarget.textContent = `升降号黑键：${app.includeSharps ? "开" : "关"}`;
+        if (app.tab !== "mistakes" && app.tab !== "score") {
+          resetFeedbackNeutral();
+          generateSession(app.tab);
+        }
+      });
+
+      document.getElementById("toggleLabels").addEventListener("click", (e) => {
+        app.showLabels = !app.showLabels;
+        e.currentTarget.classList.toggle("on", app.showLabels);
+        e.currentTarget.textContent = `音名提示：${app.showLabels ? "开" : "关"}`;
+        renderStaff();
+      });
+
+      document.getElementById("toggleSound").addEventListener("click", (e) => {
+        app.soundEnabled = !app.soundEnabled;
+        e.currentTarget.classList.toggle("on", app.soundEnabled);
+        e.currentTarget.textContent = `标准音提示：${app.soundEnabled ? "开" : "关"}`;
+      });
+
+      document.getElementById("btnPlayRef").addEventListener("click", () => {
+        if (!app.queue.length || app.index >= app.queue.length) return;
+        playPianoNote(app.queue[app.index].midi, 1.0, 0.32);
+      });
+
+      document.getElementById("btnShowHint").addEventListener("click", () => {
+        if (!app.queue.length || app.index >= app.queue.length) return;
+        app.hintActive = true;
+        const target = app.queue[app.index];
+        const fbBar = document.getElementById("feedbackBar");
+        const fbText = document.getElementById("feedbackText");
+        fbBar.className = "feedback-bar";
+        fbText.textContent = `💡 提示：这个音是 ${target.displayName}，已在下方琴键用黄色标出！`;
+        updateKeyboardHint();
+      });
+
+      document.getElementById("btnSkipOrNext").addEventListener("click", () => {
+        resetFeedbackNeutral();
+        generateSession(app.tab === "mistakes" || app.tab === "score" ? "daily" : app.tab);
+      });
+
+      document.getElementById("btnRangeMid").addEventListener("click", () => {
+        app.compactRange = false;
+        document.getElementById("btnRangeMid").classList.add("on");
+        document.getElementById("btnRangeCompact").classList.remove("on");
+        buildKeyboard();
+      });
+
+      document.getElementById("btnRangeCompact").addEventListener("click", () => {
+        app.compactRange = true;
+        document.getElementById("btnRangeCompact").classList.add("on");
+        document.getElementById("btnRangeMid").classList.remove("on");
+        buildKeyboard();
+      });
+
+      document.getElementById("btnDrillMistakes").addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        resetFeedbackNeutral();
+        generateSession("drill");
+      });
+
+      document.getElementById("btnResetMistakes").addEventListener("click", () => {
+        persist.mistakes = {};
+        saveState();
+        renderMistakesReport();
+      });
+
+      document.getElementById("btnModalAgain").addEventListener("click", () => {
+        document.getElementById("completeModal").classList.remove("open");
+        if (app.tab === "score") {
+          buildScoreSteps();
+          renderAll();
+        } else {
+          resetFeedbackNeutral();
+          generateSession(app.tab);
+        }
+      });
+
+      document.getElementById("btnModalMistakes").addEventListener("click", () => {
+        document.getElementById("completeModal").classList.remove("open");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.tab === "mistakes");
+        });
+        app.tab = "mistakes";
+        renderAll();
+      });
+
+      // Init
+      buildKeyboard();
+      loadScoreById(BUILTIN_SCORES[0].id);
+    })();
+  </script>
+</body>
+</html>

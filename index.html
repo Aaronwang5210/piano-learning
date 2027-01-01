@@ -986,17 +986,17 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
-          <h1 class="brand-title">小琴童 · 每日识谱与曲谱跟弹</h1>
+          <h1 class="brand-title">小琴童 · 每日识谱与曲谱跟弹 <span style="font-size:12px;font-weight:700;background:#E7F2EE;color:#3B6E5C;padding:2px 8px;border-radius:999px;vertical-align:middle;">v3.0</span></h1>
           <p class="brand-sub">iPad 琴谱架专用 · MusicXML 曲谱跟弹 + 实时纠错 + 每日识谱作业</p>
         </div>
       </div>
 
       <div class="input-mode-group" role="group" aria-label="弹奏识别方式">
-        <button class="mode-pill active" id="btnModeTouch" type="button">
-          <span class="status-dot connected" id="dotTouch"></span>屏幕琴键
-        </button>
         <button class="mode-pill" id="btnModeMic" type="button">
           <span class="status-dot" id="dotMic"></span>麦克风听电钢
+        </button>
+        <button class="mode-pill active" id="btnModeTouch" type="button">
+          <span class="status-dot connected" id="dotTouch"></span>屏幕琴键
         </button>
         <button class="mode-pill" id="btnModeMidi" type="button">
           <span class="status-dot" id="dotMidi"></span>电钢 MIDI 直连
@@ -1030,11 +1030,15 @@
     <!-- Mic Live Status (Shared across Score & Practice views) -->
     <div class="mic-meter-row" id="micMeterRow">
       <div>
-        🎤 <strong>麦克风监听中</strong>：请在电钢琴上清晰弹奏目标音符（当前识别：<strong id="micDetectedNote">等待声音…</strong>）
+        🎤 <strong>麦克风监听中</strong>：识别到 <strong id="micDetectedNote">等待声音…</strong> <span id="micDetectedHz" style="opacity:0.8;font-size:12px;"></span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span>音量</span>
-        <div class="mic-bar-track"><div class="mic-bar-fill" id="micBarFill"></div></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="banner-btn" id="btnMicGain" type="button" style="padding:4px 10px;">拾音放大：8× (iPad推荐)</button>
+        <button class="banner-btn" id="btnMicSens" type="button" style="padding:4px 10px;">灵敏度：高</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="micVolPct">0%</span>
+          <div class="mic-bar-track"><div class="mic-bar-fill" id="micBarFill"></div></div>
+        </div>
       </div>
     </div>
 
@@ -1333,7 +1337,7 @@
       const BUILTIN_SCORES = [
         {
           id: "builtin_twinkle",
-          title: "小星星（双手入门）",
+          title: "1. 小星星（入门）",
           builtin: true,
           xml: buildSimpleGrandXML("小星星（双手入门）", 4, 4, [
             { rh: [["C",4,2,"quarter"],["C",4,2,"quarter"],["G",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
@@ -1347,8 +1351,23 @@
           ])
         },
         {
+          id: "builtin_mary",
+          title: "2. 玛丽有只小羊羔",
+          builtin: true,
+          xml: buildSimpleGrandXML("玛丽有只小羊羔（双手启蒙）", 4, 4, [
+            { rh: [["E",4,2,"quarter"],["D",4,2,"quarter"],["C",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["C",3,8,"whole"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,4,"half"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["D",4,2,"quarter"],["D",4,2,"quarter"],["D",4,4,"half"]], lh: [["G",2,4,"half"],["B",2,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["G",4,2,"quarter"],["G",4,4,"half"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["D",4,2,"quarter"],["C",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["C",3,8,"whole"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["D",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["G",2,4,"half"],["G",2,4,"half"]] },
+            { rh: [["C",4,8,"whole"]], lh: [["C",3,8,"whole"]] }
+          ])
+        },
+        {
           id: "builtin_ode",
-          title: "欢乐颂（贝多芬）",
+          title: "3. 欢乐颂（贝多芬）",
           builtin: true,
           xml: buildSimpleGrandXML("欢乐颂（贝多芬 · 双手简易）", 4, 4, [
             { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["F",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,8,"whole"]] },
@@ -1363,9 +1382,9 @@
         },
         {
           id: "builtin_beyer",
-          title: "拜厄双手交替练习",
+          title: "4. 拜厄双手交替练习",
           builtin: true,
-          xml: buildSimpleGrandXML("拜厄双手交替练习（专治低音识谱）", 4, 4, [
+          xml: buildSimpleGrandXML("拜厄 Op.101 双手交替练习（专治低音识谱）", 4, 4, [
             { rh: [["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["F",4,2,"quarter"]], lh: [["R",0,8,"whole"]] },
             { rh: [["G",4,4,"half"],["E",4,4,"half"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
             { rh: [["R",0,8,"whole"]], lh: [["C",3,2,"quarter"],["D",3,2,"quarter"],["E",3,2,"quarter"],["F",3,2,"quarter"]] },
@@ -1374,6 +1393,96 @@
             { rh: [["C",4,2,"quarter"],["E",4,2,"quarter"],["G",4,4,"half"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
             { rh: [["F",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["F",3,4,"half"],["G",2,4,"half"]] },
             { rh: [["D",4,2,"quarter"],["B",4,2,"quarter"],["C",5,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_tiger",
+          title: "5. 两只老虎（双手）",
+          builtin: true,
+          xml: buildSimpleGrandXML("两只老虎（双手配合练习）", 4, 4, [
+            { rh: [["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["C",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["F",4,2,"quarter"],["G",4,4,"half"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["F",4,2,"quarter"],["G",4,4,"half"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["G",4,1,"eighth"],["A",4,1,"eighth"],["G",4,1,"eighth"],["F",4,1,"eighth"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["F",3,4,"half"],["C",3,4,"half"]] },
+            { rh: [["G",4,1,"eighth"],["A",4,1,"eighth"],["G",4,1,"eighth"],["F",4,1,"eighth"],["E",4,2,"quarter"],["C",4,2,"quarter"]], lh: [["F",3,4,"half"],["C",3,4,"half"]] },
+            { rh: [["C",4,2,"quarter"],["G",3,2,"quarter"],["C",4,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] },
+            { rh: [["C",4,2,"quarter"],["G",3,2,"quarter"],["C",4,4,"half"]], lh: [["G",2,4,"half"],["C",3,4,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_jingle",
+          title: "6. 铃儿响叮当",
+          builtin: true,
+          xml: buildSimpleGrandXML("铃儿响叮当（欢快节奏练习）", 4, 4, [
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,4,"half"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,4,"half"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["G",4,2,"quarter"],["C",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["C",3,4,"half"],["E",3,4,"half"]] },
+            { rh: [["E",4,8,"whole"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["F",4,2,"quarter"],["F",4,2,"quarter"],["F",4,2,"quarter"],["F",4,2,"quarter"]], lh: [["F",3,4,"half"],["A",3,4,"half"]] },
+            { rh: [["F",4,2,"quarter"],["E",4,2,"quarter"],["E",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["C",3,4,"half"],["G",3,4,"half"]] },
+            { rh: [["E",4,2,"quarter"],["D",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["G",2,4,"half"],["B",2,4,"half"]] },
+            { rh: [["D",4,4,"half"],["G",4,4,"half"]], lh: [["G",2,8,"whole"]] }
+          ])
+        },
+        {
+          id: "builtin_lullaby",
+          title: "7. 勃拉姆斯摇篮曲 (3/4)",
+          builtin: true,
+          xml: buildSimpleGrandXML("勃拉姆斯摇篮曲（3/4 拍三拍子）", 3, 4, [
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,6,"half"]] },
+            { rh: [["E",4,2,"quarter"],["E",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["C",3,6,"half"]] },
+            { rh: [["E",4,2,"quarter"],["G",4,2,"quarter"],["C",5,2,"quarter"]], lh: [["C",3,2,"quarter"],["E",3,4,"half"]] },
+            { rh: [["B",4,2,"quarter"],["A",4,2,"quarter"],["A",4,2,"quarter"]], lh: [["F",3,6,"half"]] },
+            { rh: [["G",4,2,"quarter"],["D",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["G",2,6,"half"]] },
+            { rh: [["F",4,2,"quarter"],["D",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["G",2,6,"half"]] },
+            { rh: [["E",4,2,"quarter"],["F",4,2,"quarter"],["D",4,2,"quarter"]], lh: [["G",2,4,"half"],["B",2,2,"quarter"]] },
+            { rh: [["C",4,6,"half"]], lh: [["C",3,6,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_minuet",
+          title: "8. 巴赫 G大调小步舞曲",
+          builtin: true,
+          xml: buildSimpleGrandXML("巴赫 G大调小步舞曲（经典考级主题）", 3, 4, [
+            { rh: [["D",5,2,"quarter"],["G",4,1,"eighth"],["A",4,1,"eighth"],["B",4,1,"eighth"],["C",5,1,"eighth"]], lh: [["G",3,4,"half"],["A",3,2,"quarter"]] },
+            { rh: [["D",5,2,"quarter"],["G",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["B",3,6,"half"]] },
+            { rh: [["E",5,2,"quarter"],["C",5,1,"eighth"],["D",5,1,"eighth"],["E",5,1,"eighth"],["F",5,1,"eighth",1]], lh: [["C",4,6,"half"]] },
+            { rh: [["G",5,2,"quarter"],["G",4,2,"quarter"],["G",4,2,"quarter"]], lh: [["B",3,6,"half"]] },
+            { rh: [["C",5,2,"quarter"],["D",5,1,"eighth"],["C",5,1,"eighth"],["B",4,1,"eighth"],["A",4,1,"eighth"]], lh: [["A",3,6,"half"]] },
+            { rh: [["B",4,2,"quarter"],["C",5,1,"eighth"],["B",4,1,"eighth"],["A",4,1,"eighth"],["G",4,1,"eighth"]], lh: [["G",3,6,"half"]] },
+            { rh: [["F",4,2,"quarter",1],["G",4,1,"eighth"],["A",4,1,"eighth"],["B",4,1,"eighth"],["G",4,1,"eighth"]], lh: [["D",3,4,"half"],["B",2,2,"quarter"]] },
+            { rh: [["A",4,6,"half"]], lh: [["D",3,6,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_elise",
+          title: "9. 致爱丽丝（主题）",
+          builtin: true,
+          xml: buildSimpleGrandXML("致爱丽丝（贝多芬 · 经典入门主题）", 3, 4, [
+            { rh: [["E",5,2,"quarter"],["D",5,2,"quarter",1],["E",5,2,"quarter"]], lh: [["R",0,6,"half"]] },
+            { rh: [["D",5,2,"quarter",1],["E",5,2,"quarter"],["B",4,2,"quarter"]], lh: [["R",0,6,"half"]] },
+            { rh: [["D",5,2,"quarter"],["C",5,2,"quarter"],["A",4,2,"quarter"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"],["A",3,2,"quarter"]] },
+            { rh: [["C",4,2,"quarter"],["E",4,2,"quarter"],["A",4,2,"quarter"]], lh: [["A",2,6,"half"]] },
+            { rh: [["B",4,4,"half"],["E",4,2,"quarter"]], lh: [["E",2,2,"quarter"],["E",3,2,"quarter"],["G",3,2,"quarter",1]] },
+            { rh: [["G",4,2,"quarter",1],["B",4,2,"quarter"],["C",5,2,"quarter"]], lh: [["E",2,6,"half"]] },
+            { rh: [["E",4,2,"quarter"],["E",5,2,"quarter"],["D",5,2,"quarter",1]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"],["A",3,2,"quarter"]] },
+            { rh: [["E",5,2,"quarter"],["D",5,2,"quarter",1],["E",5,2,"quarter"]], lh: [["A",2,6,"half"]] }
+          ])
+        },
+        {
+          id: "builtin_arabesque",
+          title: "10. 阿拉伯风格曲（布格缪勒）",
+          builtin: true,
+          xml: buildSimpleGrandXML("阿拉伯风格曲 Op.100 No.2（布格缪勒主题）", 2, 4, [
+            { rh: [["R",0,4,"half"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["R",0,4,"half"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["A",4,1,"eighth"],["B",4,1,"eighth"],["C",5,1,"eighth"],["B",4,1,"eighth"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["A",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["B",4,1,"eighth"],["C",5,1,"eighth"],["D",5,1,"eighth"],["C",5,1,"eighth"]], lh: [["E",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["B",4,2,"quarter"],["E",4,2,"quarter"]], lh: [["E",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["C",5,1,"eighth"],["D",5,1,"eighth"],["E",5,1,"eighth"],["D",5,1,"eighth"]], lh: [["A",2,2,"quarter"],["E",3,2,"quarter"]] },
+            { rh: [["C",5,2,"quarter"],["A",4,2,"quarter"]], lh: [["A",2,4,"half"]] }
           ])
         }
       ];
@@ -1575,6 +1684,12 @@
         micStream: null,
         micRunning: false,
         micRaf: null,
+        micSensitivity: "high", // high | mid | low
+        micGainValue: 8.0, // Software preamp boost (crucial for iPad Safari quiet mic input!)
+        micPreampNode: null,
+        micSilentGain: null,
+        micHistory: [],
+        prevMicRms: 0,
         lastMicMidi: null,
         lastMicStableCount: 0,
         lastMicTriggerTime: 0,
@@ -1605,9 +1720,12 @@
       };
 
       // ========================
-      // 6. Web Audio Piano Synth
+      // 6. Realistic Digital Piano Synth (Web Audio API)
       // ========================
       let audioCtx = null;
+      let pianoReverbNode = null;
+      let hammerNoiseBuf = null;
+
       function ensureAudioCtx() {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1616,6 +1734,34 @@
         if (audioCtx && audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
+        if (audioCtx && !pianoReverbNode) {
+          // Generate warm 1.0s studio room impulse response
+          const sr = audioCtx.sampleRate;
+          const len = Math.floor(sr * 1.0);
+          const ir = audioCtx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              const env = Math.pow(1 - i / len, 2.8);
+              d[i] = (Math.random() * 2 - 1) * env * 0.25;
+            }
+          }
+          pianoReverbNode = audioCtx.createConvolver();
+          pianoReverbNode.buffer = ir;
+          const wet = audioCtx.createGain();
+          wet.gain.value = 0.22;
+          pianoReverbNode.connect(wet);
+          wet.connect(audioCtx.destination);
+        }
+        if (audioCtx && !hammerNoiseBuf) {
+          const sr = audioCtx.sampleRate;
+          const len = Math.floor(sr * 0.025);
+          hammerNoiseBuf = audioCtx.createBuffer(1, len, sr);
+          const d = hammerNoiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+          }
+        }
         return audioCtx;
       }
 
@@ -1623,55 +1769,83 @@
         return 440 * Math.pow(2, (midi - 69) / 12);
       }
 
-      function playPianoNote(midi, duration = 0.85, gainScale = 0.25) {
+      function playPianoNote(midi, duration = 1.35, gainScale = 0.34) {
         const ctx = ensureAudioCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
         const freq = midiToFreq(midi);
 
-        const master = ctx.createGain();
-        master.gain.setValueAtTime(0.001, now);
-        master.gain.linearRampToValueAtTime(gainScale, now + 0.014);
-        master.gain.exponentialRampToValueAtTime(gainScale * 0.35, now + 0.22);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-        master.connect(ctx.destination);
+        // Higher notes decay naturally faster like a real grand piano
+        const pitchFactor = Math.max(0.55, Math.min(1.6, 60 / Math.max(24, midi)));
+        const actualDur = Math.max(0.75, duration * pitchFactor);
 
-        const harmonics = [
-          { mult: 1, type: "triangle", vol: 1.0 },
-          { mult: 2, type: "sine", vol: 0.36 },
-          { mult: 3, type: "sine", vol: 0.14 }
+        // Dynamic low-pass filter: bright on hammer strike, warm on sustain
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        const peakCut = Math.min(7200, freq * 7.5);
+        const warmCut = Math.min(2600, freq * 2.1);
+        filter.frequency.setValueAtTime(peakCut, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(220, warmCut), now + 0.38);
+        filter.Q.value = 0.9;
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(gainScale, now + 0.008);
+        master.gain.exponentialRampToValueAtTime(gainScale * 0.42, now + 0.24);
+        master.gain.exponentialRampToValueAtTime(0.0006, now + actualDur);
+
+        filter.connect(master);
+        master.connect(ctx.destination);
+        if (pianoReverbNode) master.connect(pianoReverbNode);
+
+        // Unison slightly-detuned strings + realistic piano harmonic overtones
+        const partials = [
+          { mult: 1.0, detune: -2.2, type: "triangle", vol: 0.72 },
+          { mult: 1.0, detune: 2.2, type: "sine", vol: 0.58 },
+          { mult: 2.0, detune: 0.8, type: "sine", vol: 0.32 },
+          { mult: 3.0, detune: 1.5, type: "sine", vol: 0.14 },
+          { mult: 4.0, detune: 2.4, type: "sine", vol: 0.07 },
+          { mult: 5.0, detune: 3.5, type: "sine", vol: 0.03 }
         ];
 
-        harmonics.forEach(h => {
+        partials.forEach(p => {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
-          osc.type = h.type;
-          osc.frequency.setValueAtTime(freq * h.mult, now);
-          g.gain.setValueAtTime(h.vol, now);
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(freq * p.mult, now);
+          osc.detune.setValueAtTime(p.detune, now);
+          // Upper harmonics decay slightly quicker than fundamental
+          const partDur = p.mult > 1 ? actualDur * (0.88 / Math.sqrt(p.mult)) : actualDur;
+          g.gain.setValueAtTime(p.vol, now);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.18, partDur));
           osc.connect(g);
-          g.connect(master);
+          g.connect(filter);
           osc.start(now);
-          osc.stop(now + duration + 0.04);
+          osc.stop(now + actualDur + 0.05);
         });
+
+        // Subtle felt hammer strike transient
+        if (hammerNoiseBuf) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = hammerNoiseBuf;
+          const nFilter = ctx.createBiquadFilter();
+          nFilter.type = "bandpass";
+          nFilter.frequency.setValueAtTime(Math.min(4500, freq * 3.2), now);
+          nFilter.Q.value = 1.4;
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(gainScale * 0.22, now);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+          noise.connect(nFilter);
+          nFilter.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+        }
       }
 
       function playSuccessChime() {
         if (!app.soundEnabled) return;
-        const ctx = ensureAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
         [72, 76, 79].forEach((m, i) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(midiToFreq(m), now + i * 0.08);
-          g.gain.setValueAtTime(0.001, now + i * 0.08);
-          g.gain.linearRampToValueAtTime(0.14, now + i * 0.08 + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
-          osc.connect(g);
-          g.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.35);
+          setTimeout(() => playPianoNote(m, 0.7, 0.18), i * 85);
         });
       }
 
@@ -2730,100 +2904,182 @@
       }
 
       // ========================
-      // 14. Mic Pitch Detection
+      // 14. Mic Pitch Detection (YIN Algorithm, iPad Safari Optimized)
       // ========================
-      function detectPitchAutocorr(buf, sampleRate) {
+      function getMicRmsThreshold() {
+        if (app.micSensitivity === "high") return 0.0035;
+        if (app.micSensitivity === "mid") return 0.013;
+        return 0.026;
+      }
+
+      function detectPitchYIN(buf, sampleRate) {
+        // Compute RMS volume
         let rms = 0;
         for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
         rms = Math.sqrt(rms / buf.length);
-        if (rms < 0.018) return { freq: -1, rms };
+        const rmsGate = getMicRmsThreshold();
+        if (rms < rmsGate) return { freq: -1, rms };
 
-        const minPeriod = Math.floor(sampleRate / 1200);
-        const maxPeriod = Math.floor(sampleRate / 70);
-        let bestOffset = -1;
-        let bestCorr = 0;
+        const halfLen = Math.floor(buf.length / 2);
+        const minTau = Math.max(2, Math.floor(sampleRate / 1400)); // ~F6
+        const maxTau = Math.min(halfLen - 2, Math.floor(sampleRate / 60)); // ~B1
+        const yinBuf = new Float32Array(maxTau + 1);
 
-        for (let offset = minPeriod; offset <= maxPeriod && offset < buf.length / 2; offset++) {
+        // Step 1: Difference function
+        for (let tau = minTau; tau <= maxTau; tau++) {
           let sum = 0;
-          let norm1 = 0;
-          let norm2 = 0;
-          for (let i = 0; i < buf.length / 2; i++) {
-            const a = buf[i];
-            const b = buf[i + offset];
-            sum += a * b;
-            norm1 += a * a;
-            norm2 += b * b;
+          for (let i = 0; i < halfLen; i += 2) {
+            const diff = buf[i] - buf[i + tau];
+            sum += diff * diff;
           }
-          const denom = Math.sqrt(norm1 * norm2);
-          const corr = denom > 0 ? sum / denom : 0;
-          if (corr > 0.88 && corr > bestCorr) {
-            bestCorr = corr;
-            bestOffset = offset;
+          yinBuf[tau] = sum;
+        }
+
+        // Step 2: Cumulative mean normalized difference (CMNDF)
+        let runningSum = 0;
+        yinBuf[0] = 1;
+        for (let tau = 1; tau <= maxTau; tau++) {
+          runningSum += yinBuf[tau];
+          if (tau >= minTau) {
+            yinBuf[tau] = runningSum > 0 ? (yinBuf[tau] * (tau - minTau + 1)) / runningSum : 1;
+          } else {
+            yinBuf[tau] = 1;
           }
         }
 
-        if (bestOffset === -1) return { freq: -1, rms };
-        return { freq: sampleRate / bestOffset, rms };
+        // Step 3: Absolute threshold (first local minimum below 0.22)
+        const threshold = 0.22;
+        let tauEstimate = -1;
+        for (let tau = minTau; tau <= maxTau; tau++) {
+          if (yinBuf[tau] < threshold) {
+            while (tau + 1 <= maxTau && yinBuf[tau + 1] < yinBuf[tau]) {
+              tau++;
+            }
+            tauEstimate = tau;
+            break;
+          }
+        }
+
+        if (tauEstimate === -1) return { freq: -1, rms };
+
+        // Step 4: Parabolic interpolation for sharp frequency accuracy
+        let betterTau = tauEstimate;
+        if (tauEstimate > minTau && tauEstimate < maxTau) {
+          const s0 = yinBuf[tauEstimate - 1];
+          const s1 = yinBuf[tauEstimate];
+          const s2 = yinBuf[tauEstimate + 1];
+          const denom = 2 * (2 * s1 - s2 - s0);
+          if (Math.abs(denom) > 1e-6) {
+            betterTau = tauEstimate + (s2 - s0) / denom;
+          }
+        }
+
+        return { freq: sampleRate / betterTau, rms };
       }
 
       async function enableMicMode() {
+        stopMicMode();
         setInputPill("mic");
         hideBanner();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showBanner("当前环境不支持麦克风录音，请使用屏幕琴键或在 iPad Safari 中打开。", false, "切换屏幕琴键", () => enableTouchMode());
+          showBanner("当前环境不支持麦克风录音，请确认是通过 https:// 网址在 iPad Safari 打开的。", false, "切换屏幕琴键", () => enableTouchMode());
           return;
         }
 
         try {
           const ctx = ensureAudioCtx();
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-          });
+          if (ctx && ctx.state === "suspended") {
+            await ctx.resume();
+          }
+
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+              }
+            });
+          } catch (constraintErr) {
+            // Fallback for older iPadOS Safari that rejects strict constraints
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+
+          if (ctx && ctx.state === "suspended") {
+            await ctx.resume();
+          }
+
           app.micStream = stream;
           app.micRunning = true;
+          app.micHistory = [];
+          app.prevMicRms = 0;
 
           const source = ctx.createMediaStreamSource(stream);
+          // Software Preamp GainNode: iPadOS Safari attenuates raw mic input ~15-20dB!
+          const preamp = ctx.createGain();
+          preamp.gain.value = app.micGainValue;
+          app.micPreampNode = preamp;
+
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 4096;
-          source.connect(analyser);
+          analyser.smoothingTimeConstant = 0;
+
+          // Non-zero tiny gain so WebKit NEVER optimizes away the audio graph pull
+          const silentGain = ctx.createGain();
+          silentGain.gain.value = 0.00001;
+          source.connect(preamp);
+          preamp.connect(analyser);
+          analyser.connect(silentGain);
+          silentGain.connect(ctx.destination);
+          app.micSilentGain = silentGain;
 
           document.getElementById("dotMic").className = "status-dot listening";
           document.getElementById("micMeterRow").classList.add("visible");
+          document.getElementById("micDetectedNote").textContent = "已开启，请弹一个音…";
+          document.getElementById("micDetectedHz").textContent = "";
+
+          if (app.tab === "score" && scoreState.handMode === "both") {
+            showBanner("提示：用麦克风听电钢琴时，建议先用「只练右手」或「只练左手」单手跟弹；如声音偏小可点「拾音放大」调到 16×。", true, "", null);
+          }
 
           const buf = new Float32Array(analyser.fftSize);
           const loop = () => {
             if (!app.micRunning) return;
             analyser.getFloatTimeDomainData(buf);
-            const { freq, rms } = detectPitchAutocorr(buf, ctx.sampleRate);
+            const { freq, rms } = detectPitchYIN(buf, ctx.sampleRate);
 
-            const pct = Math.min(100, Math.round(rms * 420));
+            const pct = Math.min(100, Math.round(rms * 500));
             document.getElementById("micBarFill").style.width = `${pct}%`;
+            document.getElementById("micVolPct").textContent = `${pct}%`;
 
-            if (freq > 70 && freq < 1200) {
+            // Detect sharp piano keystroke attack (for repeated same notes like C4 -> C4)
+            const isSharpOnset = rms > getMicRmsThreshold() * 1.4 && rms > app.prevMicRms * 1.45;
+            app.prevMicRms = app.prevMicRms * 0.72 + rms * 0.28;
+
+            if (freq > 60 && freq < 1400) {
               const midi = Math.round(69 + 12 * Math.log2(freq / 440));
               document.getElementById("micDetectedNote").textContent = midiToLabel(midi);
+              document.getElementById("micDetectedHz").textContent = `(${Math.round(freq)} Hz)`;
 
-              if (midi === app.lastMicMidi) {
-                app.lastMicStableCount += 1;
-              } else {
-                app.lastMicMidi = midi;
-                app.lastMicStableCount = 1;
-              }
+              app.micHistory.push(midi);
+              if (app.micHistory.length > 4) app.micHistory.shift();
 
+              // Vote: at least 2 of last 3 frames agree on this MIDI note
+              const agreeCount = app.micHistory.filter(m => m === midi).length;
               const now = performance.now();
-              const cooldownOk =
-                (midi !== app.lastMicTriggeredMidi && now - app.lastMicTriggerTime > 260) ||
-                (now - app.lastMicTriggerTime > 950);
+              const diffNoteCooldown = midi !== app.lastMicTriggeredMidi && (now - app.lastMicTriggerTime > 220);
+              const sameNoteRetrigger = midi === app.lastMicTriggeredMidi && (isSharpOnset ? (now - app.lastMicTriggerTime > 300) : (now - app.lastMicTriggerTime > 850));
 
-              if (app.lastMicStableCount === 4 && cooldownOk) {
+              if (agreeCount >= 2 && (diffNoteCooldown || sameNoteRetrigger)) {
                 app.lastMicTriggerTime = now;
                 app.lastMicTriggeredMidi = midi;
+                app.micHistory = [];
                 handleUserNoteInput(midi, "mic");
               }
-            } else if (rms < 0.012) {
-              app.lastMicMidi = null;
-              app.lastMicStableCount = 0;
+            } else if (rms < getMicRmsThreshold() * 0.75) {
+              app.micHistory = [];
               app.lastMicTriggeredMidi = null;
             }
 
@@ -2833,7 +3089,7 @@
         } catch (err) {
           document.getElementById("dotMic").className = "status-dot";
           showBanner(
-            "未能开启麦克风权限，请在浏览器提示中点击「允许」，或先使用屏幕虚拟琴键练习。",
+            "未能开启麦克风权限，请在 Safari 弹窗中点「允许」，或在 iPad 设置 → Safari → 麦克风里设为允许。",
             false,
             "切换屏幕琴键",
             () => enableTouchMode()
@@ -2843,7 +3099,18 @@
 
       function stopMicMode() {
         app.micRunning = false;
-        if (app.micRaf) cancelAnimationFrame(app.micRaf);
+        if (app.micRaf) {
+          cancelAnimationFrame(app.micRaf);
+          app.micRaf = null;
+        }
+        if (app.micSilentGain) {
+          try { app.micSilentGain.disconnect(); } catch (e) {}
+          app.micSilentGain = null;
+        }
+        if (app.micPreampNode) {
+          try { app.micPreampNode.disconnect(); } catch (e) {}
+          app.micPreampNode = null;
+        }
         if (app.micStream) {
           app.micStream.getTracks().forEach(t => t.stop());
           app.micStream = null;
@@ -2955,6 +3222,28 @@
       document.getElementById("btnModeTouch").addEventListener("click", enableTouchMode);
       document.getElementById("btnModeMic").addEventListener("click", enableMicMode);
       document.getElementById("btnModeMidi").addEventListener("click", enableMidiMode);
+
+      document.getElementById("btnMicGain").addEventListener("click", (e) => {
+        const steps = [
+          { val: 2.0, label: "拾音放大：2× (电脑)" },
+          { val: 4.0, label: "拾音放大：4×" },
+          { val: 8.0, label: "拾音放大：8× (iPad推荐)" },
+          { val: 16.0, label: "拾音放大：16× (超强)" }
+        ];
+        const curIdx = steps.findIndex(st => st.val === app.micGainValue);
+        const next = steps[(curIdx + 1) % steps.length];
+        app.micGainValue = next.val;
+        if (app.micPreampNode) app.micPreampNode.gain.value = next.val;
+        e.currentTarget.textContent = next.label;
+      });
+
+      document.getElementById("btnMicSens").addEventListener("click", (e) => {
+        const order = ["high", "mid", "low"];
+        const labels = { high: "灵敏度：高", mid: "灵敏度：中", low: "灵敏度：抗噪" };
+        const next = order[(order.indexOf(app.micSensitivity) + 1) % order.length];
+        app.micSensitivity = next;
+        e.currentTarget.textContent = labels[next];
+      });
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
